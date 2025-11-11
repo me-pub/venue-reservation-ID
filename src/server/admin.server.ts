@@ -1,7 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
 import { eq, and } from 'drizzle-orm'
 import { randomUUID } from 'crypto'
-import { venues, courts, facilities, venueFacilities, courtFacilities } from '../db/schema'
+import { venues, courts, facilities, venueFacilities, courtFacilities, users } from '../db/schema'
+import { hashPassword } from './password.server'
 
 const getDb = async () => (await import('./db')).db
 
@@ -409,3 +410,94 @@ export const updateFacilityCourtLink = createServerFn({ method: 'POST' })
     return { success: true }
   })
 
+// ============== USER MANAGEMENT ==============
+
+export const getUsers = createServerFn({ method: 'GET' }).handler(async () => {
+  const db = await getDb()
+  return db.select().from(users).orderBy(users.createdAt).execute()
+})
+
+export const createUserFn = createServerFn({ method: 'POST' })
+  .inputValidator(
+    (data: {
+      name: string
+      email: string
+      phone: string
+      role?: 'customer' | 'staff' | 'admin'
+      password?: string
+    }) => data
+  )
+  .handler(async ({ data }) => {
+    const { name, email, phone, role = 'customer', password } = data
+    const db = await getDb()
+
+    // Check if email already exists
+    const existing = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1)
+      .execute()
+
+    if (existing.length > 0) {
+      throw new Error('User with this email already exists')
+    }
+
+    const userId = randomUUID()
+    const passwordHash = hashPassword(password || email)
+
+    await db.insert(users).values({
+      id: userId,
+      name,
+      email,
+      phone,
+      passwordHash,
+      role,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+
+    return {
+      id: userId,
+      name,
+      email,
+      phone,
+      role,
+    }
+  })
+
+export const updateUserFn = createServerFn({ method: 'POST' })
+  .inputValidator(
+    (data: {
+      id: string
+      name?: string
+      phone?: string
+      role?: 'customer' | 'staff' | 'admin'
+      password?: string
+    }) => data
+  )
+  .handler(async ({ data }) => {
+    const { id, name, phone, role, password } = data
+    const db = await getDb()
+
+    const updates: Record<string, any> = { updatedAt: new Date() }
+    if (name !== undefined) updates.name = name
+    if (phone !== undefined) updates.phone = phone
+    if (role !== undefined) updates.role = role
+    if (password !== undefined) updates.passwordHash = hashPassword(password)
+
+    await db.update(users).set(updates).where(eq(users.id, id)).execute()
+
+    return { success: true }
+  })
+
+export const deleteUserFn = createServerFn({ method: 'POST' })
+  .inputValidator((data: { id: string }) => data)
+  .handler(async ({ data }) => {
+    const { id } = data
+    const db = await getDb()
+
+    await db.delete(users).where(eq(users.id, id)).execute()
+
+    return { success: true }
+  })

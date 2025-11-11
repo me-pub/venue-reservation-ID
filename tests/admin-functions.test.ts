@@ -3,6 +3,22 @@ import { randomUUID } from 'crypto'
 import { eq } from 'drizzle-orm'
 import { db } from '../src/server/db'
 import { users, venues, courts, sportTypes, facilities, venueFacilities, courtFacilities, bookings, payments } from '../src/db/schema'
+import { hashPassword } from '../src/server/password.server'
+
+// Helper to create user data with password hash
+function createUserData(userData: any) {
+  return {
+    id: userData.id,
+    name: userData.name,
+    email: userData.email,
+    phone: userData.phone,
+    passwordHash: hashPassword(userData.email),
+    role: userData.role,
+    createdById: userData.createdById,
+    createdAt: userData.createdAt,
+    updatedAt: userData.updatedAt,
+  }
+}
 
 // Cleanup function
 const cleanup = async () => {
@@ -30,7 +46,7 @@ describe('Authentication Server Functions', () => {
   it('should create a user with valid data', async () => {
     const userId = randomUUID()
     const uniqueEmail = `admin${Date.now()}@test.com`
-    const userData = {
+    const userData = createUserData({
       id: userId,
       name: 'Test Admin',
       email: uniqueEmail,
@@ -39,7 +55,7 @@ describe('Authentication Server Functions', () => {
       createdById: null,
       createdAt: new Date(),
       updatedAt: new Date(),
-    }
+    })
 
     await db.insert(users).values(userData)
 

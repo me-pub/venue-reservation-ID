@@ -87,6 +87,7 @@ export const users = mysqlTable('users', {
   name: varchar('name', { length: 128 }).notNull(),
   email: varchar('email', { length: 128 }).notNull().unique(),
   phone: varchar('phone', { length: 32 }).notNull(),
+  passwordHash: varchar('password_hash', { length: 255 }).notNull(),
   role: mysqlEnum('role', ['customer', 'staff', 'admin']).notNull().default('customer'),
   createdById: varchar('created_by_id', { length: 36 }),
   createdAt: timestamp('created_at').notNull().default(sql`current_timestamp`),

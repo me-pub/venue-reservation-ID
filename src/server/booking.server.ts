@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { eq, and } from 'drizzle-orm'
 import { randomUUID } from 'crypto'
 import { bookings, payments, courts, venues, users } from '../db/schema'
+import { hashPassword } from './password.server'
 
 const getDb = async () => (await import('./db')).db
 
@@ -50,6 +51,7 @@ export const createBooking = createServerFn({ method: 'POST' })
           name: customerName || 'Walk-in Customer',
           email: customerEmail,
           phone: customerPhone,
+          passwordHash: hashPassword(customerEmail), // Password defaults to email
           role: 'customer',
           createdById: null,
           createdAt: new Date(),

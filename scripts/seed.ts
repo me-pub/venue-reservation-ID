@@ -2,7 +2,8 @@ import 'dotenv/config'
 import { randomUUID } from 'crypto'
 import { eq } from 'drizzle-orm'
 import { db } from '../src/server/db'
-import { courts, sportTypes, venues, facilities, venueFacilities, courtFacilities } from '../src/db/schema'
+import { courts, sportTypes, venues, facilities, venueFacilities, courtFacilities, users } from '../src/db/schema'
+import { hashPassword } from '../src/server/password.server'
 
 const sportSeeds = [
   { name: 'Basketball', description: 'Indoor and outdoor hoops with FIBA-standard courts.' },
@@ -265,6 +266,38 @@ async function ensureCourtFacilities() {
   console.log('✓ Added facilities to courts')
 }
 
+async function ensureUsers() {
+  const testUsers = [
+    { name: 'Admin User', email: 'admin@example.com', phone: '+62 812 0000 0001', role: 'admin' as const },
+    { name: 'Staff User', email: 'staff@example.com', phone: '+62 812 0000 0002', role: 'staff' as const },
+    { name: 'John Doe', email: 'john@example.com', phone: '+62 812 0000 0003', role: 'customer' as const },
+    { name: 'Jane Smith', email: 'jane@example.com', phone: '+62 812 0000 0004', role: 'customer' as const },
+  ]
+
+  for (const user of testUsers) {
+    const existing = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, user.email))
+      .limit(1)
+      .execute()
+
+    if (existing.length === 0) {
+      await db.insert(users).values({
+        id: randomUUID(),
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        passwordHash: hashPassword(user.email), // Password defaults to email
+        role: user.role,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      console.log(`✓ Created user: ${user.email}`)
+    }
+  }
+}
+
 async function run() {
   console.log('Seeding database...')
   await ensureSportTypes()
@@ -273,6 +306,7 @@ async function run() {
   await ensureFacilities()
   await ensureVenueFacilities()
   await ensureCourtFacilities()
+  await ensureUsers()
   console.log('✅ Seed complete!')
 }
 

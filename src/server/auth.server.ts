@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { eq } from 'drizzle-orm'
 import { randomUUID } from 'crypto'
 import { users } from '../db/schema'
+import { hashPassword, verifyPassword } from './password.server'
 
 const getDb = async () => (await import('./db')).db
 
@@ -14,9 +15,9 @@ export const getCurrentUser = createServerFn({ method: 'GET' }).handler(async ()
 
 // Login user
 export const loginUser = createServerFn({ method: 'POST' })
-  .inputValidator((data: { email: string; password?: string }) => data)
+  .inputValidator((data: { email: string; password: string }) => data)
   .handler(async ({ data }) => {
-    const { email } = data
+    const { email, password } = data
     const db = await getDb()
     
     const user = await db
@@ -27,12 +28,17 @@ export const loginUser = createServerFn({ method: 'POST' })
       .execute()
 
     if (user.length === 0) {
-      throw new Error('User not found')
+      throw new Error('Invalid email or password')
     }
 
     const foundUser = user[0]
     
-    // Basic auth check - in production would hash password
+    // Verify password
+    if (!verifyPassword(password, foundUser.passwordHash)) {
+      throw new Error('Invalid email or password')
+    }
+
+    // Only staff and admin can login
     if (foundUser.role !== 'admin' && foundUser.role !== 'staff') {
       throw new Error('Unauthorized: only staff and admin can login')
     }
@@ -56,10 +62,11 @@ export const logoutUser = createServerFn({ method: 'POST' }).handler(async () =>
 // Create user (staff only)
 export const createUser = createServerFn({ method: 'POST' }).handler(
   async (ctx: any) => {
-    const { name, email, phone, role, createdById } = ctx.data as {
+    const { name, email, phone, password, role, createdById } = ctx.data as {
       name: string
       email: string
       phone: string
+      password?: string
       role?: 'customer' | 'staff' | 'admin'
       createdById?: string
     }
@@ -78,12 +85,15 @@ export const createUser = createServerFn({ method: 'POST' }).handler(
     }
 
     const userId = randomUUID()
+    // Password defaults to email if not provided
+    const passwordHash = hashPassword(password || email)
     
     await db.insert(users).values({
       id: userId,
       name,
       email,
       phone,
+      passwordHash,
       role: role || 'customer',
       createdById: createdById || null,
       createdAt: new Date(),
