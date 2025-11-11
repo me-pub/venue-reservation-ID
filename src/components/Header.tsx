@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
+import { useAuth } from '../contexts/AuthContext'
 
 const navLinks = [
   { label: 'Venues', href: '#venues' },
@@ -11,6 +12,12 @@ const navLinks = [
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { isAuthenticated } = useAuth()
+
+  // Hide header when user is logged in
+  if (isAuthenticated) {
+    return null
+  }
 
   return (
     <>
