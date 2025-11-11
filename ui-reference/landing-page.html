@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sport Venues - Your Court Awaits</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#0d141b] dark:text-slate-200">
+<div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<header class="sticky top-0 z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 px-4 sm:px-10 py-3 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm">
+<div class="flex items-center gap-4 text-primary">
+<div class="size-6">
+<svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M36.7273 44C33.9891 44 31.6043 39.8386 30.3636 33.69C29.123 39.8386 26.7382 44 24 44C21.2618 44 18.877 39.8386 17.6364 33.69C16.3957 39.8386 14.0109 44 11.2727 44C7.25611 44 4 35.0457 4 24C4 12.9543 7.25611 4 11.2727 4C14.0109 4 16.3957 8.16144 17.6364 14.31C18.877 8.16144 21.2618 4 24 4C26.7382 4 29.123 8.16144 30.3636 14.31C31.6043 8.16144 33.9891 4 36.7273 4C40.7439 4 44 12.9543 44 24C44 35.0457 40.7439 44 36.7273 44Z" fill="currentColor"></path>
+</svg>
+</div>
+<h2 class="text-[#0d141b] dark:text-slate-50 text-lg font-bold leading-tight tracking-[-0.015em]">Sport Venues</h2>
+</div>
+<div class="hidden md:flex flex-1 justify-end gap-8">
+<div class="flex items-center gap-9">
+<a class="text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary transition-colors" href="#venues">Venues</a>
+<a class="text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary transition-colors" href="#how-it-works">How It Works</a>
+<a class="text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal hover:text-primary dark:hover:text-primary transition-colors" href="#contact">Contact</a>
+</div>
+<a class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-slate-50 text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors" href="#availability">
+<span class="truncate">Check Availability</span>
+</a>
+</div>
+<button class="md:hidden p-2 rounded-md text-[#0d141b] dark:text-slate-200">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</header>
+<main class="flex flex-col items-center">
+<div class="layout-content-container flex flex-col w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+<section class="mt-8">
+<div class="flex min-h-[480px] flex-col gap-6 bg-cover bg-center bg-no-repeat rounded-xl items-start justify-end px-6 pb-10 sm:px-10" data-alt="A modern, well-lit indoor basketball court seen from a low angle." style='background-image: linear-gradient(rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.5) 100%), url("https://lh3.googleusercontent.com/aida-public/AB6AXuAqXeUl21B8sNBRmjhz7akasGr-s89hkPWaU8Wy86CxAVAe_sYLmSDUsRGh-2Swj5FjxyWS_F3BL15bSLKu2A03cm2AEXrMocIzUIfA9VfhXelPPVF342lH9yyBurAoMuMtMHzMJn48IQeBY12Kx_B8f5ODsZLjpFQytnLHU0IG52KBNtFuJnETclNBECyuZWTyN-luQdqYl-X-u6hu8f8tdA5GbFvtxWSPOkmNrBtjPJLqRzx4AK4O-8IZCweSN1U2HHjDfEdj1E0");'>
+<div class="flex flex-col gap-2 text-left">
+<h1 class="text-white text-4xl font-black leading-tight tracking-[-0.033em] sm:text-5xl">Your Court Awaits.</h1>
+<h2 class="text-white text-sm font-normal leading-normal sm:text-base max-w-md">Easily check live availability for our sports venues and book your next game in person.</h2>
+</div>
+<a class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-primary text-slate-50 text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors" href="#availability">
+<span class="truncate">View Schedule</span>
+</a>
+</div>
+</section>
+<section class="pt-16" id="venues">
+<div class="flex flex-col gap-4">
+<h2 class="text-[#0d141b] dark:text-slate-50 text-2xl sm:text-3xl font-bold leading-tight tracking-[-0.015em] text-center">Our Venues</h2>
+<div class="flex justify-center gap-3 p-3 overflow-x-auto w-full border-b border-slate-200 dark:border-slate-800">
+<button class="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-full px-5 bg-primary text-slate-50">
+<span class="material-symbols-outlined text-xl">sports_basketball</span>
+<p class="text-sm font-medium leading-normal">City Sports Complex</p>
+</button>
+<button class="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-full px-5 bg-slate-200 dark:bg-slate-800 text-[#0d141b] dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+<span class="material-symbols-outlined text-xl">directions_run</span>
+<p class="text-sm font-medium leading-normal">Riverside Athletic Center</p>
+</button>
+<button class="flex h-10 shrink-0 items-center justify-center gap-x-2 rounded-full px-5 bg-slate-200 dark:bg-slate-800 text-[#0d141b] dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+<span class="material-symbols-outlined text-xl">pool</span>
+<p class="text-sm font-medium leading-normal">Mountain View Rec Park</p>
+</button>
+</div>
+</div>
+</section>
+<section class="pt-8">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8">
+<div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden">
+<div class="absolute inset-0 flex transition-transform duration-300">
+<img class="w-full h-full object-cover flex-shrink-0" data-alt="A modern indoor basketball court with polished wooden floors and bright lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8yyDHap3eDFM7dZAJdKOXZo1azM3zjqBFJFGlrB-QOfntSR45xrpfojkxxAu81pBB-eOnJ3fQIQPbItCLFrRbjIAD2OLRVtk-ht8y76ScGJJPzCOKu5NMeUF4leHMZLyRcycklh10oSnrLOWDe9nFd02ojOli-0gWXnKmSh2qADcWmxCSTbLY2kWdMDIqTgvL_adP4nCF_oXh0FDQb84ftOGzNCnsl8y5ZfazADizki56pwyYyGzHX9fWUhTW9XSmbKvkZAMP63M"/>
+<img class="w-full h-full object-cover flex-shrink-0" data-alt="An empty futsal pitch with artificial turf and clear markings, ready for a game." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsgecOJaOhyCIJU-VMgGj9V4aaMtrR6zaVwqzz-0wWnQxlqQIUJovts48oP4nkzNgSE-MWLL0NVQUuq6IrWZ9iS8Z-Zgf6xfCGdlsc_ZavXUDvecoSZ-Yh1rpxQ53vAp8A15FVeGfFIWkQdSDBaCpbO25MyQ6dl-tNPNscL1BRVnFPpxfUMOEI2GWc_DhSLXF1B-FFg2_4ewWvgnCR7B5KVHqRPGhuQmaOb-xuY8hZyHaWyloBffqomX6OxkMzgbwnw1uwvJJspXQ"/>
+<img class="w-full h-full object-cover flex-shrink-0" data-alt="An outdoor tennis court with a green surface and white lines, surrounded by a fence." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdX85tVCNHk3qGWedVvgh0B_ebow1K8fCCjlL70rFhf873YF_hl-1KmvuIiMM9f3Hqz_yudBeitSe70QdUrPfR-Uy06qOmDlIjUyPfNq2Ne3XnQBV_JFtIoYQYgWDTKg46SPWUEXLjdmAxBonmVVFwdcLOvuSm3lPWtFwAbUJVUL-k36SzPxVegMpkCbmc4RM5Jv9lqNHi69_s1u2j_ddcckxyStwaY1B0hxMrRY1hLKbSzojJ5zVi7vxSzVzSF9rtIeMNcg78pUI"/>
+</div>
+<div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+<button class="w-2 h-2 rounded-full bg-white/80 ring-1 ring-black/10"></button>
+<button class="w-2 h-2 rounded-full bg-white/40 ring-1 ring-black/10"></button>
+<button class="w-2 h-2 rounded-full bg-white/40 ring-1 ring-black/10"></button>
+</div>
+<button class="absolute top-1/2 left-2 -translate-y-1/2 flex items-center justify-center size-8 rounded-full bg-white/60 backdrop-blur-sm hover:bg-white/80 transition-colors">
+<span class="material-symbols-outlined text-lg text-[#0d141b]">chevron_left</span>
+</button>
+<button class="absolute top-1/2 right-2 -translate-y-1/2 flex items-center justify-center size-8 rounded-full bg-white/60 backdrop-blur-sm hover:bg-white/80 transition-colors">
+<span class="material-symbols-outlined text-lg text-[#0d141b]">chevron_right</span>
+</button>
+</div>
+<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-2">
+<h3 class="text-2xl sm:text-3xl font-bold text-[#0d141b] dark:text-slate-50 leading-tight tracking-[-0.015em]">City Sports Complex</h3>
+<p class="text-slate-600 dark:text-slate-400 text-base">Our premier multi-sport facility, featuring state-of-the-art courts and amenities for a variety of activities. Perfect for casual games, team practices, and tournaments.</p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="flex flex-col gap-2">
+<h4 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Available Sports</h4>
+<div class="flex flex-wrap gap-2">
+<span class="py-1 px-3 rounded-full text-sm bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary/90">Basketball</span>
+<span class="py-1 px-3 rounded-full text-sm bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary/90">Futsal</span>
+<span class="py-1 px-3 rounded-full text-sm bg-primary/10 dark:bg-primary/20 text-primary dark:text-primary/90">Tennis</span>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<h4 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pricing</h4>
+<p class="text-[#0d141b] dark:text-slate-200"><span class="font-bold text-lg">$40</span> / hour per court</p>
+</div>
+</div>
+<div class="flex flex-col gap-4 border-t border-slate-200 dark:border-slate-800 pt-6">
+<a class="flex w-full min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-primary text-slate-50 text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors" href="#availability">
+<span class="truncate">View Court Schedules</span>
+</a>
+<p class="text-center text-xs text-slate-500 dark:text-slate-400">Please note: All bookings must be confirmed and paid for in-person at the venue.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="pt-16" id="availability">
+<h2 class="text-[#0d141b] dark:text-slate-50 text-2xl sm:text-3xl font-bold leading-tight tracking-[-0.015em] px-4 pb-4 text-center">Find a Time to Play at City Sports Complex</h2>
+<div class="flex flex-col items-center gap-4 p-4 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900/50">
+<div class="flex flex-col w-full gap-4">
+<h3 class="text-base font-bold text-[#0d141b] dark:text-slate-50 px-4">Select a Court</h3>
+<div class="flex gap-3 p-3 overflow-x-auto w-full border-b border-slate-200 dark:border-slate-800">
+<button class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full px-4 bg-primary/20 dark:bg-primary/30 text-primary dark:text-white ring-2 ring-primary">
+<p class="text-sm font-medium leading-normal">Basketball Court A</p>
+</button>
+<button class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full px-4 bg-slate-200 dark:bg-slate-800 text-[#0d141b] dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+<p class="text-sm font-medium leading-normal">Basketball Court B</p>
+</button>
+<button class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full px-4 bg-slate-200 dark:bg-slate-800 text-[#0d141b] dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+<p class="text-sm font-medium leading-normal">Futsal Pitch</p>
+</button>
+<button class="flex h-9 shrink-0 items-center justify-center gap-x-2 rounded-full px-4 bg-slate-200 dark:bg-slate-800 text-[#0d141b] dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">
+<p class="text-sm font-medium leading-normal">Tennis Court 1</p>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full p-4">
+<div class="flex min-w-72 flex-1 flex-col gap-0.5">
+<div class="flex items-center p-1 justify-between">
+<button class="flex size-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined text-[#0d141b] dark:text-slate-200 text-xl">chevron_left</span>
+</button>
+<p class="text-[#0d141b] dark:text-slate-50 text-base font-bold leading-tight flex-1 text-center">January 2024</p>
+<button class="flex size-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined text-[#0d141b] dark:text-slate-200 text-xl">chevron_right</span>
+</button>
+</div>
+<div class="grid grid-cols-7">
+<p class="text-slate-500 dark:text-slate-400 text-xs font-bold leading-normal tracking-[0.015em] flex h-10 w-full items-center justify-center">S</p>
+<p class="text-slate-500 dark:text-slate-400 text-xs font-bold leading-normal tracking-[0.015em] flex h-10 w-full items-center justify-center">M</p>
+<p class="text-slate-500 dark:text-slate-400 text-xs font-bold leading-normal tracking-[0.015em] flex h-10 w-full items-center justify-center">T</p>
+<p class="text-slate-500 dark:text-slate-400 text-xs font-bold leading-normal tracking-[0.015em] flex h-10 w-full items-center justify-center">W</p>
+<p class="text-slate-500 dark:text-slate-400 text-xs font-bold leading-normal tracking-[0.015em] flex h-10 w-full items-center justify-center">T</p>
+<p class="text-slate-500 dark:text-slate-400 text-xs font-bold leading-normal tracking-[0.015em] flex h-10 w-full items-center justify-center">F</p>
+<p class="text-slate-500 dark:text-slate-400 text-xs font-bold leading-normal tracking-[0.015em] flex h-10 w-full items-center justify-center">S</p>
+<button class="h-10 w-full text-slate-400 dark:text-slate-500 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center">31</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal col-start-2"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">1</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">2</div></button>
+<button class="h-10 w-full text-slate-50 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full bg-primary">3</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">4</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">5</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">6</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">7</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">8</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">9</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">10</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">11</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">12</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">13</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">14</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">15</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">16</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">17</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">18</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">19</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">20</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">21</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">22</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">23</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">24</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">25</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">26</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">27</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">28</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">29</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">30</div></button>
+<button class="h-10 w-full text-[#0d141b] dark:text-slate-200 text-sm font-medium leading-normal"><div class="flex size-full items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">31</div></button>
+</div>
+</div>
+<div class="flex flex-col gap-4">
+<h3 class="text-base font-bold text-[#0d141b] dark:text-slate-50">Schedule for Basketball Court A on Wed, Jan 3</h3>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+<div class="p-3 text-center rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed"><p class="text-sm font-medium">09:00 AM</p><p class="text-xs">Booked</p></div>
+<div class="p-3 text-center rounded-lg border border-green-500 bg-green-500/10 dark:bg-green-500/20 text-green-700 dark:text-green-300"><p class="text-sm font-medium">10:00 AM</p><p class="text-xs">Available</p></div>
+<div class="p-3 text-center rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed"><p class="text-sm font-medium">11:00 AM</p><p class="text-xs">Booked</p></div>
+<div class="p-3 text-center rounded-lg border border-green-500 bg-green-500/10 dark:bg-green-500/20 text-green-700 dark:text-green-300"><p class="text-sm font-medium">12:00 PM</p><p class="text-xs">Available</p></div>
+<div class="p-3 text-center rounded-lg border border-green-500 bg-green-500/10 dark:bg-green-500/20 text-green-700 dark:text-green-300"><p class="text-sm font-medium">01:00 PM</p><p class="text-xs">Available</p></div>
+<div class="p-3 text-center rounded-lg border border-green-500 bg-green-500/10 dark:bg-green-500/20 text-green-700 dark:text-green-300"><p class="text-sm font-medium">02:00 PM</p><p class="text-xs">Available</p></div>
+<div class="p-3 text-center rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed"><p class="text-sm font-medium">03:00 PM</p><p class="text-xs">Booked</p></div>
+<div class="p-3 text-center rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed"><p class="text-sm font-medium">04:00 PM</p><p class="text-xs">Booked</p></div>
+<div class="p-3 text-center rounded-lg border border-green-500 bg-green-500/10 dark:bg-green-500/20 text-green-700 dark:text-green-300"><p class="text-sm font-medium">05:00 PM</p><p class="text-xs">Available</p></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="pt-16" id="how-it-works">
+<h2 class="text-[#0d141b] dark:text-slate-50 text-2xl sm:text-3xl font-bold leading-tight tracking-[-0.015em] px-4 pb-8 text-center">Booking is Easy</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+<div class="flex flex-col items-center gap-4 p-6">
+<div class="flex items-center justify-center size-16 rounded-full bg-primary/20 text-primary">
+<span class="material-symbols-outlined text-3xl">calendar_month</span>
+</div>
+<h3 class="text-lg font-bold text-[#0d141b] dark:text-slate-50">1. Check Availability</h3>
+<p class="text-sm text-slate-600 dark:text-slate-400">Use our live calendar to find the perfect date and time for your game.</p>
+</div>
+<div class="flex flex-col items-center gap-4 p-6">
+<div class="flex items-center justify-center size-16 rounded-full bg-primary/20 text-primary">
+<span class="material-symbols-outlined text-3xl">call</span>
+</div>
+<h3 class="text-lg font-bold text-[#0d141b] dark:text-slate-50">2. Contact Us to Book</h3>
+<p class="text-sm text-slate-600 dark:text-slate-400">Call or visit us with your preferred slot to confirm your booking with our staff.</p>
+</div>
+<div class="flex flex-col items-center gap-4 p-6">
+<div class="flex items-center justify-center size-16 rounded-full bg-primary/20 text-primary">
+<span class="material-symbols-outlined text-3xl">sports_esports</span>
+</div>
+<h3 class="text-lg font-bold text-[#0d141b] dark:text-slate-50">3. Pay In-Person &amp; Play</h3>
+<p class="text-sm text-slate-600 dark:text-slate-400">Arrive on your scheduled day, pay at the counter, and enjoy your game!</p>
+</div>
+</div>
+</section>
+<section class="pt-16 pb-16" id="contact">
+<h2 class="text-[#0d141b] dark:text-slate-50 text-2xl sm:text-3xl font-bold leading-tight tracking-[-0.015em] px-4 pb-8 text-center">Ready to Book?</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+<div class="p-8 flex flex-col gap-6 justify-center">
+<h3 class="text-xl font-bold text-[#0d141b] dark:text-slate-50">Contact Information for City Sports Complex</h3>
+<p class="text-slate-600 dark:text-slate-400">Booking is done in person or over the phone. Please check our availability online first, then reach out to us to finalize your rental.</p>
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-xl">phone</span>
+<span class="text-slate-700 dark:text-slate-300">(123) 456-7890</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-xl">mail</span>
+<span class="text-slate-700 dark:text-slate-300">contact@sportvenues.com</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-xl">location_on</span>
+<span class="text-slate-700 dark:text-slate-300">123 Sporty Lane, Playville, ST 45678</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-xl">schedule</span>
+<span class="text-slate-700 dark:text-slate-300">Mon - Sun: 9:00 AM - 10:00 PM</span>
+</div>
+</div>
+</div>
+<div class="min-h-[300px] md:min-h-full">
+<img class="w-full h-full object-cover" data-alt="An aerial map view showing streets and buildings in a city." data-location="Los Angeles" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7ntqj5191UXRKQVWXoTsyhA9brdxi3uQK3JwBQ-4mDy28wvjMjpZRRnAuJa5CBgmLWIAf8KlKpV9D4TXaq7fMnF0vRbWn7vgLCQehrGIo7O0dZAX3kSP62chf3DamOFVYvioBVPMFnhvBYXkiOMd6bfQIVPpjYRfl7bWCSUqvSy06YozqnFhfr1YaLYbQQtu77x0tjBXLWap5tH0zMWaG27Y-b5usyBcTghc_-8mNaFdIoaFlHkR5jEPQXmy9mp6ltdCkhpE29Es"/>
+</div>
+</div>
+</section>
+</div>
+</main>
+<footer class="w-full bg-slate-100 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800 mt-16">
+<div class="max-w-5xl mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center text-sm text-slate-500 dark:text-slate-400">
+<p>© 2024 Sport Venues. All Rights Reserved.</p>
+<div class="flex justify-center gap-4 mt-4">
+<a class="hover:text-primary" href="#">Privacy Policy</a>
+<a class="hover:text-primary" href="#">Terms of Service</a>
+</div>
+</div>
+</footer>
+</div>
+</div>
+</body></html>

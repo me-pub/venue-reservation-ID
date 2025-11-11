@@ -1,0 +1,214 @@
+# Venue-Court Booking System - System Plan
+
+## Tech Stack
+
+### Frontend
+- **Framework**: React 18+ with TypeScript
+- **Routing**: TanStack Router (type-safe routing)
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS (to be confirmed with UI reference)
+- **UI Components**: shadcn/ui or similar (to be confirmed)
+
+### Backend
+- **Framework**: TanStack Start (full-stack React framework)
+- **Server Functions**: Built-in server functions for API operations
+- **Database**: MySQL 8.0+
+- **ORM/Query Builder**: Drizzle ORM (lightweight, type-safe)
+- **Authentication**: TanStack Start auth (extensible for Google/Azure OAuth)
+
+### Infrastructure & Deployment
+- **Containerization**: Docker & Docker Compose
+- **Database**: MySQL in Docker container
+- **Reverse Proxy**: Nginx (if needed)
+- **Deployment**: Docker-based (Railway, DigitalOcean, or self-hosted)
+
+### Development Tools
+- **Version Control**: Git
+- **Package Manager**: pnpm
+- **Code Quality**: ESLint, Prettier
+- **Testing**: Vitest for unit tests, Playwright for E2E (future)
+
+### External Integrations
+- **Authentication**: Future Google/Azure OAuth
+- **Payment**: Manual (admin-flagged) - extensible for Midtrans/Gopay later
+- **Notifications**: None required initially
+
+## Implementation Plan
+
+### Epic 1: Foundation & Database Setup
+**Goal**: Establish the core system architecture and data persistence layer.
+
+**Stories**:
+- Set up TanStack Start project with TypeScript
+- Configure MySQL database with Docker
+- Implement Drizzle ORM schema based on data-model.md
+- Create database migrations
+- Set up basic project structure (routes, components, server functions)
+
+**Acceptance Criteria**:
+- Database schema deployed and verified
+- Basic TanStack Start app running locally
+- Drizzle types generated correctly
+
+### Epic 2: Authentication System
+**Goal**: Implement user authentication with staff/admin roles and extensible OAuth.
+
+**Stories**:
+- Configure TanStack Start authentication
+- Create login/logout functionality
+- Implement role-based access (customer, staff, admin)
+- Add user registration (self and admin-created)
+- Set up session management
+- Prepare OAuth hooks for future Google/Azure integration
+
+**Acceptance Criteria**:
+- Staff/admin can log in
+- Users can be created by staff during booking
+- Role-based route protection implemented
+- Session persists across page reloads
+
+### Epic 3: Venue & Court Management
+**Goal**: Admin interface for managing venues, courts, and their configurations.
+
+**Stories**:
+- Create venue CRUD operations
+- Implement court CRUD with venue association
+- Add operating hours configuration (venue default + court override)
+- Implement pricing configuration (venue default + court override)
+- Build admin dashboard for venue/court management
+- Add court availability status management
+
+**Acceptance Criteria**:
+- Admins can create/edit venues and courts
+- Operating hours and pricing can be set at venue and court levels
+- Court availability can be toggled
+- Data validation for time slots and pricing
+
+### Epic 4: Booking System Core
+**Goal**: Implement the staff-driven booking workflow.
+
+**Stories**:
+- Create booking CRUD operations
+- Implement availability checking logic
+- Add user creation/lookup during booking
+- Build staff booking interface
+- Implement booking validation (hourly slots, no conflicts)
+- Add booking status management (confirmed, cancelled, completed)
+
+**Acceptance Criteria**:
+- Staff can create bookings for customers
+- System prevents double bookings
+- Users are created automatically if not existing
+- Bookings respect 1-day advance booking limit
+- Booking data is properly linked to users and courts
+
+### Epic 5: Payment & Booking Completion
+**Goal**: Handle manual payment flagging and booking lifecycle.
+
+**Stories**:
+- Implement payment status tracking (manual admin flagging)
+- Add booking completion workflow
+- Create payment history view
+- Implement booking cancellation logic
+- Add revenue reporting basics
+
+**Acceptance Criteria**:
+- Admins can mark payments as completed
+- Booking status updates based on payment
+- Cancellation respects time policies
+- Basic revenue metrics available
+
+### Epic 6: User Portal & Customer Experience
+**Goal**: Customer-facing features for viewing and managing bookings.
+
+**Stories**:
+- Create customer login/registration
+- Build booking history view
+- Implement booking cancellation (customer-side)
+- Add booking details page
+- Create customer dashboard
+
+**Acceptance Criteria**:
+- Customers can view their bookings
+- Customers can cancel bookings within policy
+- User-friendly booking history display
+- Responsive design (mobile-friendly)
+
+### Epic 7: Admin Dashboard & Reporting
+**Goal**: Comprehensive admin tools and business insights.
+
+**Stories**:
+- Build admin dashboard with key metrics
+- Implement booking calendar view
+- Add court utilization reports
+- Create revenue analytics
+- Build user management interface
+- Add system settings management
+
+**Acceptance Criteria**:
+- Admins can view all bookings and courts
+- Calendar view shows daily bookings
+- Basic reports on revenue and utilization
+- Admin can manage users and system settings
+
+### Epic 8: Deployment & Production Setup
+**Goal**: Docker-based deployment and production readiness.
+
+**Stories**:
+- Create Docker Compose setup (app + MySQL)
+- Configure production environment variables
+- Set up database backups
+- Implement health checks
+- Add deployment scripts
+- Configure reverse proxy if needed
+
+**Acceptance Criteria**:
+- Application runs in Docker containers
+- Database persists data across restarts
+- Environment-specific configurations work
+- Basic monitoring and logging in place
+
+## Implementation Phases
+
+### Phase 1: Core Foundation (Epics 1-2)
+**Duration**: 2-3 weeks
+**Focus**: Get the basic system running with auth and data layer
+**Deliverables**: Working TanStack Start app with database and login
+
+### Phase 2: Booking Workflow (Epics 3-4)
+**Duration**: 3-4 weeks
+**Focus**: Implement venue/court management and core booking functionality
+**Deliverables**: Staff can create bookings, manage courts
+
+### Phase 3: User Experience & Admin Tools (Epics 5-7)
+**Duration**: 3-4 weeks
+**Focus**: Customer portal, admin dashboard, and reporting
+**Deliverables**: Full-featured system with user and admin interfaces
+
+### Phase 4: Production & Polish (Epic 8 + Testing)
+**Duration**: 2-3 weeks
+**Focus**: Docker deployment, testing, and final optimizations
+**Deliverables**: Production-ready application
+
+## Risk Mitigation
+- **Database Complexity**: Start with simple queries, optimize later
+- **Auth Extension**: Design auth system to be OAuth-ready from start
+- **UI Dependencies**: Develop core functionality first, apply UI reference later
+- **Performance**: Implement basic caching for availability checks
+- **Testing**: Add unit tests for critical business logic (booking conflicts)
+
+## Success Metrics
+- Staff can create bookings faster than manual process
+- No double bookings occur
+- Customers can easily view/manage their bookings
+- System handles peak booking times without issues
+- Easy deployment and maintenance
+
+## Future Enhancements (Post-MVP)
+- Mobile app
+- Automated notifications
+- Advanced reporting and analytics
+- Payment gateway integration
+- Multi-venue management
+- Court maintenance scheduling</content>
+<parameter name="filePath">C:/Users/ASUS/proyekan/sewa-venue/system-plan.md
