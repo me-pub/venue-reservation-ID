@@ -2,7 +2,7 @@ import 'dotenv/config'
 import { randomUUID } from 'crypto'
 import { eq } from 'drizzle-orm'
 import { db } from '../src/server/db'
-import { courts, sportTypes, venues } from '../src/db/schema'
+import { courts, sportTypes, venues, facilities, venueFacilities, courtFacilities } from '../src/db/schema'
 
 const sportSeeds = [
   { name: 'Basketball', description: 'Indoor and outdoor hoops with FIBA-standard courts.' },
@@ -48,6 +48,28 @@ const courtSeeds = [
     sport: 'Tennis',
     description: 'Pro-spin surface with ball machine runs.',
   },
+]
+
+const facilitySeeds = [
+  // Amenities
+  { name: 'Free WiFi', description: 'High-speed internet access throughout the venue', category: 'amenity' as const, icon: '📡' },
+  { name: 'Lounge Area', description: 'Comfortable waiting and relaxation area', category: 'amenity' as const, icon: '🛋️' },
+  { name: 'Air Conditioning', description: 'Climate-controlled environment', category: 'amenity' as const, icon: '❄️' },
+  { name: 'Parking', description: 'Ample free parking available', category: 'amenity' as const, icon: '🅿️' },
+  { name: 'Changing Rooms', description: 'Clean and spacious changing facilities', category: 'amenity' as const, icon: '🚪' },
+  
+  // Services
+  { name: 'Coach Available', description: 'Professional coaching services', category: 'service' as const, icon: '👨‍🏫' },
+  { name: 'Food & Beverage', description: 'Cafe and refreshment station', category: 'service' as const, icon: '🍕' },
+  { name: 'Equipment Rental', description: 'Sports equipment rental available', category: 'service' as const, icon: '🎽' },
+  { name: 'Pro Shop', description: 'On-site sports shop', category: 'service' as const, icon: '🛍️' },
+  
+  // Equipment
+  { name: 'Scoreboard', description: 'Electronic scoreboard with timers', category: 'equipment' as const, icon: '📊' },
+  { name: 'Sound System', description: 'Professional audio setup', category: 'equipment' as const, icon: '🔊' },
+  { name: 'Lighting System', description: 'LED lighting for night play', category: 'equipment' as const, icon: '💡' },
+  { name: 'Ball Machine', description: 'Automated ball serving machine', category: 'equipment' as const, icon: '⚙️' },
+  { name: 'Training Equipment', description: 'Various training tools and gear', category: 'equipment' as const, icon: '🏋️' },
 ]
 
 async function ensureSportTypes() {
@@ -134,12 +156,124 @@ async function ensureCourts() {
   }
 }
 
+async function ensureFacilities() {
+  for (const facility of facilitySeeds) {
+    const existing = await db
+      .select({ id: facilities.id })
+      .from(facilities)
+      .where(eq(facilities.name, facility.name))
+      .limit(1)
+      .execute()
+
+    if (existing.length === 0) {
+      await db.insert(facilities).values({
+        id: randomUUID(),
+        name: facility.name,
+        description: facility.description,
+        category: facility.category,
+        icon: facility.icon,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      console.log(`✓ Created facility: ${facility.name}`)
+    }
+  }
+}
+
+async function ensureVenueFacilities() {
+  // Get all venues and facilities
+  const allVenues = await db.select().from(venues).execute()
+  const allFacilities = await db.select().from(facilities).execute()
+
+  // For each venue, add some facilities
+  for (const venue of allVenues) {
+    // Add: WiFi, Lounge, AC, Parking, Changing Rooms (amenities)
+    const amenityFacilities = allFacilities.filter(f => f.category === 'amenity')
+    for (const facility of amenityFacilities) {
+      const existing = await db
+        .select()
+        .from(venueFacilities)
+        .where(eq(venueFacilities.venueId, venue.id))
+        .execute()
+
+      const alreadyLinked = existing.some(vf => vf.facilityId === facility.id)
+      if (!alreadyLinked) {
+        await db.insert(venueFacilities).values({
+          id: randomUUID(),
+          venueId: venue.id,
+          facilityId: facility.id,
+          isAvailable: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })
+      }
+    }
+    
+    // Add some service facilities
+    const serviceFacilities = allFacilities.filter(f => f.category === 'service').slice(0, 3)
+    for (const facility of serviceFacilities) {
+      const existing = await db
+        .select()
+        .from(venueFacilities)
+        .where(eq(venueFacilities.venueId, venue.id))
+        .execute()
+
+      const alreadyLinked = existing.some(vf => vf.facilityId === facility.id)
+      if (!alreadyLinked) {
+        await db.insert(venueFacilities).values({
+          id: randomUUID(),
+          venueId: venue.id,
+          facilityId: facility.id,
+          isAvailable: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })
+      }
+    }
+  }
+  console.log('✓ Added facilities to venues')
+}
+
+async function ensureCourtFacilities() {
+  // Get all courts and facilities
+  const allCourts = await db.select().from(courts).execute()
+  const allFacilities = await db.select().from(facilities).execute()
+
+  // For each court, add some equipment facilities
+  for (const court of allCourts) {
+    const equipmentFacilities = allFacilities.filter(f => f.category === 'equipment').slice(0, 3)
+    for (const facility of equipmentFacilities) {
+      const existing = await db
+        .select()
+        .from(courtFacilities)
+        .where(eq(courtFacilities.courtId, court.id))
+        .execute()
+
+      const alreadyLinked = existing.some(cf => cf.facilityId === facility.id)
+      if (!alreadyLinked) {
+        await db.insert(courtFacilities).values({
+          id: randomUUID(),
+          courtId: court.id,
+          facilityId: facility.id,
+          isAvailable: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })
+      }
+    }
+  }
+  console.log('✓ Added facilities to courts')
+}
+
 async function run() {
   console.log('Seeding database...')
   await ensureSportTypes()
   await ensureVenues()
   await ensureCourts()
-  console.log('Seed complete')
+  await ensureFacilities()
+  await ensureVenueFacilities()
+  await ensureCourtFacilities()
+  console.log('✅ Seed complete!')
 }
 
 run().catch((error) => {

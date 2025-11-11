@@ -1,22 +1,12 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'import { createFileRoute } from '@tanstack/react-router'
-
+﻿import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
+import { Calendar, Clock, MapPin, DollarSign, User, ArrowLeft } from 'lucide-react'
+import { ProtectedRoute } from '../../../components/ProtectedRoute'
+import { createBooking } from '../../../server/booking.server'
+import { getCourts } from '../../../server/master-data.server'
 
-import { Calendar, Clock, MapPin, DollarSign, User, ArrowLeft } from 'lucide-react'export const Route = createFileRoute('/admin/bookings/create')({
-
-import { db } from '../server/db'  component: RouteComponent,
-
-import { createBooking } from '../server/booking.server'})
-
-import { ProtectedRoute } from '../components/ProtectedRoute'
-
-import { courts, venues, users, sportTypes } from '../db/schema'function RouteComponent() {
-
-  return <div>Hello "/admin/bookings/create"!</div>
-
-export const Route = createFileRoute('/admin/bookings/create')({}
-
-  component: CreateBookingPage,
+export const Route = createFileRoute('/admin/bookings/create')({
+  component: RouteComponent,
 })
 
 interface FormData {
@@ -31,23 +21,12 @@ interface FormData {
   paymentMethod: 'cash' | 'credit_card' | 'debit_card' | 'e_wallet' | 'bank_transfer'
 }
 
-interface VenueWithCourts {
-  id: string
-  name: string
-  courts: {
-    id: string
-    name: string
-    hourlyRate: string
-  }[]
-}
-
-function CreateBookingPage() {
+function RouteComponent() {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [venuesData, setVenuesData] = useState<VenueWithCourts[]>([])
-  const [selectedVenue, setSelectedVenue] = useState<string>('')
-  const [courtHourlyRate, setCourtHourlyRate] = useState<number>(0)
+  const [courts, setCourts] = useState<Array<{ id: string; name: string; venueId: string; hourlyRate: string }>>([])
+  const [loadingCourts, setLoadingCourts] = useState(true)
 
   const [formData, setFormData] = useState<FormData>({
     customerName: '',
@@ -61,19 +40,20 @@ function CreateBookingPage() {
     paymentMethod: 'cash',
   })
 
-  // Load venues and courts
+  // Fetch courts on component mount
   useEffect(() => {
-    const loadVenues = async () => {
+    const loadCourts = async () => {
       try {
-        // This would typically come from a server function
-        // For now, we'll show a placeholder
-        setError('Note: Venue and court selection requires server-side data loading')
+        const courtsData = await getCourts()
+        setCourts(courtsData as any)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load venues')
+        console.error('Failed to load courts:', err)
+        setError('Failed to load courts. Please refresh the page.')
+      } finally {
+        setLoadingCourts(false)
       }
     }
-
-    loadVenues()
+    loadCourts()
   }, [])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -84,22 +64,11 @@ function CreateBookingPage() {
     }))
   }
 
-  const handleCourtChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const courtId = e.target.value
-    setFormData((prev) => ({ ...prev, courtId }))
-
-    // Find court and set hourly rate
-    if (selectedVenue) {
-      const venue = venuesData.find((v) => v.id === selectedVenue)
-      const court = venue?.courts.find((c) => c.id === courtId)
-      if (court) {
-        setCourtHourlyRate(parseInt(court.hourlyRate))
-      }
-    }
-  }
-
   const calculateTotal = () => {
-    return courtHourlyRate * formData.duration
+    // Get the selected court's hourly rate
+    const selectedCourt = courts.find(court => court.id === formData.courtId)
+    const hourlyRate = selectedCourt ? parseFloat(selectedCourt.hourlyRate) : 100000
+    return hourlyRate * formData.duration
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -123,7 +92,7 @@ function CreateBookingPage() {
       const endTime = `${String(endHour).padStart(2, '0')}:${minutes}`
 
       // Create booking via server function
-      const result = await createBooking({
+      await createBooking({
         data: {
           customerName: formData.customerName,
           customerEmail: formData.customerEmail,
@@ -152,7 +121,6 @@ function CreateBookingPage() {
     <ProtectedRoute requiredRole="admin">
       <div className="min-h-screen bg-gray-50 py-12 px-4">
         <div className="max-w-2xl mx-auto">
-          {/* Header */}
           <button
             onClick={() => navigate({ to: '/admin' })}
             className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 font-medium"
@@ -175,7 +143,6 @@ function CreateBookingPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Customer Information */}
               <fieldset className="border border-gray-200 rounded-lg p-6">
                 <legend className="text-lg font-semibold text-gray-900 px-2">Customer Information</legend>
 
@@ -224,7 +191,6 @@ function CreateBookingPage() {
                 </div>
               </fieldset>
 
-              {/* Booking Details */}
               <fieldset className="border border-gray-200 rounded-lg p-6">
                 <legend className="text-lg font-semibold text-gray-900 px-2">Booking Details</legend>
 
@@ -238,13 +204,17 @@ function CreateBookingPage() {
                       <select
                         name="courtId"
                         value={formData.courtId}
-                        onChange={handleCourtChange}
+                        onChange={handleInputChange}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         required
+                        disabled={loadingCourts}
                       >
-                        <option value="">Select a court</option>
-                        {/* Courts would be loaded from server */}
-                        <option value="">Loading courts...</option>
+                        <option value="">{loadingCourts ? 'Loading courts...' : 'Select a court'}</option>
+                        {courts.map((court) => (
+                          <option key={court.id} value={court.id}>
+                            {court.name} - IDR {parseFloat(court.hourlyRate).toLocaleString()}/hour
+                          </option>
+                        ))}
                       </select>
                     </div>
 
@@ -324,7 +294,6 @@ function CreateBookingPage() {
                 </div>
               </fieldset>
 
-              {/* Payment */}
               <fieldset className="border border-gray-200 rounded-lg p-6">
                 <legend className="text-lg font-semibold text-gray-900 px-2">Payment</legend>
 
@@ -345,7 +314,6 @@ function CreateBookingPage() {
                 </div>
               </fieldset>
 
-              {/* Form Actions */}
               <div className="flex gap-4 justify-end pt-4">
                 <button
                   type="button"

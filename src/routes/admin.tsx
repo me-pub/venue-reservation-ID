@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Outlet, useMatches } from '@tanstack/react-router'
 import { AdminDashboard, type DashboardTab } from '../components/AdminDashboard'
 import { VenueDashboard } from '../components/admin/VenueDashboard'
 import { CourtDashboard } from '../components/admin/CourtDashboard'
@@ -15,6 +15,19 @@ export const Route = createFileRoute('/admin')({
 
 function AdminPage() {
   const [activeTab, setActiveTab] = useState<DashboardTab>('dashboard')
+  const matches = useMatches()
+  
+  // Check if we're on a child route (e.g., /admin/bookings/create)
+  const isChildRoute = matches.some(match => match.routeId === '/admin/bookings/create')
+
+  // If on a child route, render only the outlet without the admin dashboard wrapper
+  if (isChildRoute) {
+    return (
+      <ProtectedRoute requiredRole="admin">
+        <Outlet />
+      </ProtectedRoute>
+    )
+  }
 
   return (
     <ProtectedRoute requiredRole="admin">
