@@ -2,6 +2,21 @@ import { mysqlTable, varchar, text, boolean, decimal, timestamp, time, date, mys
 import { sql } from 'drizzle-orm/sql'
 import type { InferModel } from 'drizzle-orm'
 
+// Images Management
+export const images = mysqlTable('images', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  entityType: mysqlEnum('entity_type', ['venue', 'court']).notNull(),
+  entityId: varchar('entity_id', { length: 36 }).notNull(),
+  fileName: varchar('file_name', { length: 255 }).notNull(),
+  filePath: varchar('file_path', { length: 512 }).notNull(),
+  mimeType: varchar('mime_type', { length: 64 }).notNull(),
+  fileSize: int('file_size').notNull(),
+  displayOrder: int('display_order').notNull().default(0),
+  isActive: boolean('is_active').notNull().default(true),
+  createdAt: timestamp('created_at').notNull().default(sql`current_timestamp`),
+  updatedAt: timestamp('updated_at').notNull().default(sql`current_timestamp`),
+})
+
 export const sportTypes = mysqlTable('sport_types', {
   id: varchar('id', { length: 36 }).primaryKey(),
   name: varchar('name', { length: 64 }).notNull().unique(),
@@ -87,7 +102,7 @@ export const users = mysqlTable('users', {
   name: varchar('name', { length: 128 }).notNull(),
   email: varchar('email', { length: 128 }).notNull().unique(),
   phone: varchar('phone', { length: 32 }).notNull(),
-  passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+  passwordHash: varchar('password_hash', { length: 255 }).notNull().default(''),
   role: mysqlEnum('role', ['customer', 'staff', 'admin']).notNull().default('customer'),
   createdById: varchar('created_by_id', { length: 36 }),
   createdAt: timestamp('created_at').notNull().default(sql`current_timestamp`),
@@ -133,6 +148,7 @@ export const payments = mysqlTable('payments', {
 }))
 
 // Type Exports
+export type Image = InferModel<typeof images>
 export type SportType = InferModel<typeof sportTypes>
 export type Venue = InferModel<typeof venues>
 export type Court = InferModel<typeof courts>

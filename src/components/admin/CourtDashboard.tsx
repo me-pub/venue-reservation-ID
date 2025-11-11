@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, Edit2, Trash2 } from 'lucide-react'
+import { Plus, Edit2, Trash2, Images, X } from 'lucide-react'
 import {
   createCourt,
   getCourtsByVenue,
@@ -7,6 +7,7 @@ import {
   deactivateCourt,
   getAllVenues,
 } from '../../server/admin.server'
+import { ImageUpload } from '../ImageUpload'
 
 interface DbCourt {
   id: string
@@ -81,6 +82,7 @@ export function CourtDashboard() {
   const [venues, setVenues] = useState<Venue[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [showImageUpload, setShowImageUpload] = useState<string | null>(null)
   const [selectedVenue, setSelectedVenue] = useState<string>('')
   const [formData, setFormData] = useState({
     name: '',
@@ -372,6 +374,13 @@ export function CourtDashboard() {
                       <Edit2 size={18} />
                     </button>
                     <button
+                      onClick={() => setShowImageUpload(court.id)}
+                      className="p-1 text-green-600 hover:bg-green-50 rounded transition"
+                      title="Manage Images"
+                    >
+                      <Images size={18} />
+                    </button>
+                    <button
                       onClick={() => handleDeactivate(court.id)}
                       disabled={!court.isActive}
                       className="p-1 text-red-600 hover:bg-red-50 rounded transition disabled:opacity-50 disabled:cursor-not-allowed"
@@ -386,6 +395,32 @@ export function CourtDashboard() {
           </table>
         )}
       </div>
+
+      {/* Image Upload Modal */}
+      {showImageUpload && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold text-gray-900">
+                Manage Images - {courts.find(c => c.id === showImageUpload)?.name}
+              </h2>
+              <button
+                onClick={() => setShowImageUpload(null)}
+                className="text-gray-500 hover:text-gray-700 p-1"
+              >
+                <X size={24} />
+              </button>
+            </div>
+            <ImageUpload
+              entityType="court"
+              entityId={showImageUpload}
+              onImageAdded={() => {
+                // Optionally refresh courts
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
