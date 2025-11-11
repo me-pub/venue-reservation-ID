@@ -9,7 +9,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 const venues = [
   {
@@ -170,6 +170,15 @@ function LandingPage() {
   const weekday = selectedDate.toLocaleDateString('en-US', {
     weekday: 'long',
   })
+  const dateListRef = useRef<HTMLDivElement>(null)
+  const scrollDates = (direction: 'left' | 'right') => {
+    const el = dateListRef.current
+    if (!el) return
+    el.scrollBy({
+      left: direction === 'left' ? -220 : 220,
+      behavior: 'smooth',
+    })
+  }
 
   return (
     <div className="bg-[#f8fafc]">
