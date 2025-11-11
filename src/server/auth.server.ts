@@ -13,9 +13,10 @@ export const getCurrentUser = createServerFn({ method: 'GET' }).handler(async ()
 })
 
 // Login user
-export const loginUser = createServerFn({ method: 'POST' }).handler(
-  async (ctx: any) => {
-    const { email } = ctx.data as { email: string; password?: string }
+export const loginUser = createServerFn({ method: 'POST' })
+  .inputValidator((data: { email: string; password?: string }) => data)
+  .handler(async ({ data }) => {
+    const { email } = data
     const db = await getDb()
     
     const user = await db
