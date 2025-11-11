@@ -48,9 +48,12 @@ function LandingPage() {
   const [venues, setVenues] = useState<any[]>([])
   const [courts, setCourts] = useState<any[]>([])
   const [venueImages, setVenueImages] = useState<Record<string, string>>({})
+  const [courtImages, setCourtImages] = useState<Record<string, any[]>>({})
   const [timeSlots, setTimeSlots] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [slotsLoading, setSlotsLoading] = useState(false)
+  const [showImageCarousel, setShowImageCarousel] = useState(false)
+  const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [selectedVenue, setSelectedVenue] = useState<any>(null)
   const [selectedCourt, setSelectedCourt] = useState<any>(null)
   
@@ -89,19 +92,34 @@ function LandingPage() {
         // Set initial date to today
         setSelectedDate(upcomingDates[0])
         
-        // Load images for venues
-        const imageMap: Record<string, string> = {}
+        // Load images for venues and courts
+        const venueImageMap: Record<string, string> = {}
+        const courtImageMap: Record<string, any[]> = {}
+        
         for (const venue of data.venues) {
           try {
             const images = await getEntityImages({ data: venue.id })
             if (images.length > 0) {
-              imageMap[venue.id] = images[0].filePath
+              venueImageMap[venue.id] = images[0].filePath
             }
           } catch (error) {
             console.error('Failed to load images for venue:', venue.id)
           }
         }
-        setVenueImages(imageMap)
+        
+        for (const court of data.courts) {
+          try {
+            const images = await getEntityImages({ data: court.id })
+            if (images.length > 0) {
+              courtImageMap[court.id] = images
+            }
+          } catch (error) {
+            console.error('Failed to load images for court:', court.id)
+          }
+        }
+        
+        setVenueImages(venueImageMap)
+        setCourtImages(courtImageMap)
       } catch (error) {
         console.error('Failed to load master data:', error)
       } finally {
@@ -437,6 +455,40 @@ function LandingPage() {
               <p className="text-sm text-slate-700">
                 {selectedCourt.description || 'Professional sports court with modern amenities.'}
               </p>
+              
+              {/* Court Images Thumbnails */}
+              {courtImages[selectedCourt.id] && courtImages[selectedCourt.id].length > 0 && (
+                <div className="space-y-2 pt-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.4em] text-slate-500">
+                    Gallery
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {courtImages[selectedCourt.id].map((image, index) => (
+                      <button
+                        key={image.id}
+                        onClick={() => {
+                          setCurrentImageIndex(index)
+                          setShowImageCarousel(true)
+                        }}
+                        className="relative overflow-hidden rounded-lg hover:ring-2 hover:ring-[#137fec] transition"
+                        title="Click to view carousel"
+                      >
+                        <img
+                          src={image.filePath}
+                          alt={`Court image ${index + 1}`}
+                          className="h-16 w-16 object-cover"
+                        />
+                        {index === 0 && (
+                          <span className="absolute top-1 right-1 text-xs bg-[#137fec] text-white rounded px-2 py-0.5">
+                            {courtImages[selectedCourt.id].length}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
               <div className="space-y-2 pt-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.4em] text-slate-500">
                   Features
@@ -600,6 +652,100 @@ function LandingPage() {
             />
           </div>
         </section>
+
+        {/* Image Carousel Modal */}
+        {showImageCarousel && courtImages[selectedCourt.id] && courtImages[selectedCourt.id].length > 0 && (
+          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-lg shadow-2xl max-w-2xl w-full overflow-hidden">
+              {/* Close Button */}
+              <button
+                onClick={() => setShowImageCarousel(false)}
+                className="absolute top-4 right-4 text-white hover:text-gray-300 z-10"
+                title="Close"
+              >
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+
+              {/* Image Display */}
+              <div className="relative bg-black">
+                <img
+                  src={courtImages[selectedCourt.id][currentImageIndex].filePath}
+                  alt={`Court image ${currentImageIndex + 1}`}
+                  className="w-full h-96 object-contain"
+                />
+
+                {/* Image Counter */}
+                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/60 text-white px-4 py-2 rounded-full text-sm">
+                  {currentImageIndex + 1} / {courtImages[selectedCourt.id].length}
+                </div>
+
+                {/* Navigation Buttons */}
+                {courtImages[selectedCourt.id].length > 1 && (
+                  <>
+                    <button
+                      onClick={() =>
+                        setCurrentImageIndex(
+                          currentImageIndex === 0
+                            ? courtImages[selectedCourt.id].length - 1
+                            : currentImageIndex - 1
+                        )
+                      }
+                      className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full transition"
+                      title="Previous image"
+                    >
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                      </svg>
+                    </button>
+
+                    <button
+                      onClick={() =>
+                        setCurrentImageIndex(
+                          currentImageIndex === courtImages[selectedCourt.id].length - 1
+                            ? 0
+                            : currentImageIndex + 1
+                        )
+                      }
+                      className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/20 hover:bg-white/40 text-white p-2 rounded-full transition"
+                      title="Next image"
+                    >
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {/* Thumbnails */}
+              {courtImages[selectedCourt.id].length > 1 && (
+                <div className="p-4 bg-slate-50">
+                  <div className="flex gap-2 overflow-x-auto pb-2">
+                    {courtImages[selectedCourt.id].map((image, index) => (
+                      <button
+                        key={image.id}
+                        onClick={() => setCurrentImageIndex(index)}
+                        className={`flex-shrink-0 rounded-lg overflow-hidden transition ${
+                          currentImageIndex === index
+                            ? 'ring-2 ring-[#137fec]'
+                            : 'opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={image.filePath}
+                          alt={`Thumbnail ${index + 1}`}
+                          className="h-12 w-12 object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </main>
     </div>
   )
