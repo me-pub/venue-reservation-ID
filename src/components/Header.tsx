@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
@@ -13,9 +13,10 @@ const navLinks = [
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const { isAuthenticated } = useAuth()
+  const location = useLocation()
 
-  // Hide header when user is logged in
-  if (isAuthenticated) {
+  // Hide header when user is logged in AND not on landing page
+  if (isAuthenticated && location.pathname !== '/') {
     return null
   }
 
