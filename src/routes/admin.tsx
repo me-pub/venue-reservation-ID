@@ -4,6 +4,8 @@ import { AdminDashboard, type DashboardTab } from '../components/AdminDashboard'
 import { VenueDashboard } from '../components/admin/VenueDashboard'
 import { CourtDashboard } from '../components/admin/CourtDashboard'
 import { OverviewDashboard } from '../components/admin/OverviewDashboard'
+import { FacilityDashboard } from '../components/admin/FacilityDashboard'
+import { ProtectedRoute } from '../components/ProtectedRoute'
 
 export const Route = createFileRoute('/admin')({
   component: AdminPage,
@@ -12,7 +14,15 @@ export const Route = createFileRoute('/admin')({
 function AdminPage() {
   const [activeTab, setActiveTab] = useState<DashboardTab>('dashboard')
 
-  const renderContent = () => {
+  return (
+    <ProtectedRoute requiredRole="admin">
+      <AdminDashboard activeTab={activeTab} setActiveTab={setActiveTab}>
+        {renderContent()}
+      </AdminDashboard>
+    </ProtectedRoute>
+  )
+
+  function renderContent() {
     switch (activeTab) {
       case 'dashboard':
         return <OverviewDashboard />
@@ -20,6 +30,8 @@ function AdminPage() {
         return <VenueDashboard />
       case 'courts':
         return <CourtDashboard />
+      case 'facilities':
+        return <FacilityDashboard />
       case 'bookings':
         return (
           <div className="text-center py-12">
@@ -36,10 +48,4 @@ function AdminPage() {
         return null
     }
   }
-
-  return (
-    <AdminDashboard activeTab={activeTab} setActiveTab={setActiveTab}>
-      {renderContent()}
-    </AdminDashboard>
-  )
 }

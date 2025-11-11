@@ -7,12 +7,13 @@ import {
   Grid3x3,
   Calendar,
   Users,
+  Zap,
   LogOut,
   Menu,
   X,
 } from 'lucide-react'
 
-export type DashboardTab = 'dashboard' | 'venues' | 'courts' | 'bookings' | 'users'
+export type DashboardTab = 'dashboard' | 'venues' | 'courts' | 'facilities' | 'bookings' | 'users'
 
 interface AdminDashboardProps {
   activeTab: DashboardTab
@@ -52,6 +53,12 @@ export function AdminDashboard({
       label: 'Courts',
       icon: Grid3x3,
       description: 'Manage courts',
+    },
+    {
+      id: 'facilities' as const,
+      label: 'Facilities',
+      icon: Zap,
+      description: 'Link facilities to venues',
     },
     {
       id: 'bookings' as const,

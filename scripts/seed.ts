@@ -17,7 +17,7 @@ const venueSeeds = [
     description: 'Multi-sport facility with premium amenities.',
     contactPhone: '+62 21 1000 555',
     contactEmail: 'info@citysports.id',
-    defaultHourlyRate: 40,
+    defaultHourlyRate: '40',
   },
   {
     name: 'Riverside Athletic Center',
@@ -25,7 +25,7 @@ const venueSeeds = [
     description: 'Lights-on indoor courts with lounge access.',
     contactPhone: '+62 22 1111 888',
     contactEmail: 'hello@riverside.id',
-    defaultHourlyRate: 35,
+    defaultHourlyRate: '35',
   },
 ]
 
@@ -128,7 +128,7 @@ async function ensureCourts() {
         sportTypeId: sportRow.id,
         name: court.name,
         description: court.description,
-        hourlyRate: 40,
+        hourlyRate: '40',
       })
     }
   }

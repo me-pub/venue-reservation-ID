@@ -7,142 +7,147 @@ const getDb = async () => (await import('./db')).db
 
 // ============== VENUE MANAGEMENT ==============
 
-export const createVenueWithDetails = createServerFn({ method: 'POST' }).handler(async (ctx: any) => {
-  const { name, address, description, contactPhone, contactEmail, defaultOperatingHoursStart, defaultOperatingHoursEnd, defaultHourlyRate } = ctx.data as {
-    name: string
-    address: string
-    description?: string
-    contactPhone?: string
-    contactEmail?: string
-    defaultOperatingHoursStart: string
-    defaultOperatingHoursEnd: string
-    defaultHourlyRate: number
-  }
-  const db = await getDb()
+export const createVenueWithDetails = createServerFn({ method: 'POST' })
+  .inputValidator(
+    (data: {
+      name: string
+      address: string
+      city: string
+      phone: string
+      hourlyRate: number
+      operatingHoursOpen: string
+      operatingHoursClose: string
+    }) => data
+  )
+  .handler(async ({ data }) => {
+    const { name, address, city, phone, hourlyRate, operatingHoursOpen, operatingHoursClose } = data
+    const db = await getDb()
 
-  const venueId = randomUUID()
+    const venueId = randomUUID()
 
-  await db.insert(venues).values({
-    id: venueId,
-    name,
-    address,
-    description: description || null,
-    contactPhone: contactPhone || null,
-    contactEmail: contactEmail || null,
-    defaultOperatingHoursStart: defaultOperatingHoursStart as any,
-    defaultOperatingHoursEnd: defaultOperatingHoursEnd as any,
-    defaultHourlyRate: defaultHourlyRate.toString() as any,
-    isActive: true,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    await db.insert(venues).values({
+      id: venueId,
+      name,
+      address,
+      description: city || null,
+      contactPhone: phone || null,
+      contactEmail: null,
+      defaultOperatingHoursStart: operatingHoursOpen as any,
+      defaultOperatingHoursEnd: operatingHoursClose as any,
+      defaultHourlyRate: hourlyRate.toString() as any,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+
+    return {
+      id: venueId,
+      name,
+      address,
+    }
   })
 
-  return {
-    id: venueId,
-    name,
-    address,
-  }
-})
+export const updateVenue = createServerFn({ method: 'POST' })
+  .inputValidator(
+    (data: {
+      id: string
+      name?: string
+      address?: string
+      city?: string
+      phone?: string
+      hourlyRate?: number
+      operatingHoursOpen?: string
+      operatingHoursClose?: string
+    }) => data
+  )
+  .handler(async ({ data }) => {
+    const { id, name, address, hourlyRate, operatingHoursOpen, operatingHoursClose } = data
+    const db = await getDb()
 
-export const updateVenue = createServerFn({ method: 'POST' }).handler(async (ctx: any) => {
-  const { venueId, name, address, description, contactPhone, contactEmail, defaultOperatingHoursStart, defaultOperatingHoursEnd, defaultHourlyRate } = ctx.data as {
-    venueId: string
-    name: string
-    address: string
-    description?: string
-    contactPhone?: string
-    contactEmail?: string
-    defaultOperatingHoursStart?: string
-    defaultOperatingHoursEnd?: string
-    defaultHourlyRate?: number
-  }
-  const db = await getDb()
+    const updates: Record<string, any> = {
+      updatedAt: new Date(),
+    }
 
-  const updates: Record<string, any> = {
-    name,
-    address,
-    updatedAt: new Date(),
-  }
+    if (name !== undefined) updates.name = name
+    if (address !== undefined) updates.address = address
+    if (hourlyRate !== undefined) updates.defaultHourlyRate = hourlyRate.toString() as any
+    if (operatingHoursOpen !== undefined) updates.defaultOperatingHoursStart = operatingHoursOpen as any
+    if (operatingHoursClose !== undefined) updates.defaultOperatingHoursEnd = operatingHoursClose as any
 
-  if (description !== undefined) updates.description = description || null
-  if (contactPhone !== undefined) updates.contactPhone = contactPhone || null
-  if (contactEmail !== undefined) updates.contactEmail = contactEmail || null
-  if (defaultOperatingHoursStart !== undefined) updates.defaultOperatingHoursStart = defaultOperatingHoursStart as any
-  if (defaultOperatingHoursEnd !== undefined) updates.defaultOperatingHoursEnd = defaultOperatingHoursEnd as any
-  if (defaultHourlyRate !== undefined) updates.defaultHourlyRate = defaultHourlyRate.toString() as any
+    await db.update(venues).set(updates).where(eq(venues.id, id))
 
-  await db.update(venues).set(updates).where(eq(venues.id, venueId))
+    return { success: true }
+  })
 
-  return { success: true }
-})
+export const getVenue = createServerFn({ method: 'GET' })
+  .inputValidator((data: string) => data)
+  .handler(async ({ data: venueId }) => {
+    const db = await getDb()
+    const venue = await db.select().from(venues).where(eq(venues.id, venueId)).limit(1)
 
-export const getVenue = createServerFn({ method: 'GET' }).handler(async (ctx: any) => {
-  const venueId = ctx.data as string
-  const db = await getDb()
+    if (venue.length === 0) {
+      throw new Error('Venue not found')
+    }
 
-  const venue = await db.select().from(venues).where(eq(venues.id, venueId)).limit(1)
-
-  if (venue.length === 0) {
-    throw new Error('Venue not found')
-  }
-
-  return venue[0]
-})
+    return venue[0]
+  })
 
 export const getAllVenues = createServerFn({ method: 'GET' }).handler(async () => {
   const db = await getDb()
   return db.select().from(venues).orderBy(venues.name)
 })
 
-export const deactivateVenue = createServerFn({ method: 'POST' }).handler(async (ctx: any) => {
-  const venueId = ctx.data as string
-  const db = await getDb()
-
-  await db.update(venues).set({ isActive: false, updatedAt: new Date() }).where(eq(venues.id, venueId))
-
-  return { success: true }
-})
+export const deactivateVenue = createServerFn({ method: 'POST' })
+  .inputValidator((data: { id: string }) => data)
+  .handler(async ({ data }) => {
+    const db = await getDb()
+    await db.update(venues).set({ isActive: false, updatedAt: new Date() }).where(eq(venues.id, data.id))
+    return { success: true }
+  })
 
 // ============== COURT MANAGEMENT ==============
 
-export const createCourt = createServerFn({ method: 'POST' }).handler(async (ctx: any) => {
-  const { venueId, sportTypeId, name, description, hourlyRate, operatingHoursStart, operatingHoursEnd } = ctx.data as {
-    venueId: string
-    sportTypeId: string
-    name: string
-    description?: string
-    hourlyRate?: number
-    operatingHoursStart?: string
-    operatingHoursEnd?: string
-  }
-  const db = await getDb()
+export const createCourt = createServerFn({ method: 'POST' })
+  .inputValidator(
+    (data: {
+      name: string
+      venueId: string
+      sportTypeId: string
+      hourlyRate?: number
+      operatingHoursOpen?: string
+      operatingHoursClose?: string
+    }) => data
+  )
+  .handler(async ({ data }) => {
+    const { venueId, sportTypeId, name, hourlyRate, operatingHoursOpen, operatingHoursClose } = data
+    const db = await getDb()
 
-  const courtId = randomUUID()
+    const courtId = randomUUID()
 
-  await db.insert(courts).values({
-    id: courtId,
-    venueId,
-    sportTypeId,
-    name,
-    description: description || null,
-    hourlyRate: hourlyRate ? hourlyRate.toString() : null,
-    operatingHoursStart: (operatingHoursStart as any) || null,
-    operatingHoursEnd: (operatingHoursEnd as any) || null,
-    isActive: true,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  })
+    await db.insert(courts).values({
+      id: courtId,
+      venueId,
+      sportTypeId,
+      name,
+      description: null,
+      hourlyRate: hourlyRate ? hourlyRate.toString() : null,
+      operatingHoursStart: (operatingHoursOpen as any) || null,
+      operatingHoursEnd: (operatingHoursClose as any) || null,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
 
-  return {
-    id: courtId,
-    name,
-    venueId,
-    sportTypeId,
+    return {
+      id: courtId,
+      name,
+      venueId,
+      sportTypeId,
   }
 })
 
-export const updateCourt = createServerFn({ method: 'POST' }).handler(async (ctx: any) => {
-  const { courtId, name, description, hourlyRate, operatingHoursStart, operatingHoursEnd, isActive } = ctx.data as {
+export const updateCourt = createServerFn({ method: 'POST' })
+  .inputValidator((data: {
     courtId: string
     name?: string
     description?: string
@@ -150,7 +155,9 @@ export const updateCourt = createServerFn({ method: 'POST' }).handler(async (ctx
     operatingHoursStart?: string
     operatingHoursEnd?: string
     isActive?: boolean
-  }
+  }) => data)
+  .handler(async ({ data }) => {
+  const { courtId, name, description, hourlyRate, operatingHoursStart, operatingHoursEnd, isActive } = data
   const db = await getDb()
 
   const updates: Record<string, any> = {
@@ -169,8 +176,9 @@ export const updateCourt = createServerFn({ method: 'POST' }).handler(async (ctx
   return { success: true }
 })
 
-export const getCourt = createServerFn({ method: 'GET' }).handler(async (ctx: any) => {
-  const courtId = ctx.data as string
+export const getCourt = createServerFn({ method: 'GET' })
+  .inputValidator((data: string) => data)
+  .handler(async ({ data: courtId }) => {
   const db = await getDb()
 
   const court = await db.select().from(courts).where(eq(courts.id, courtId)).limit(1)
@@ -182,22 +190,26 @@ export const getCourt = createServerFn({ method: 'GET' }).handler(async (ctx: an
   return court[0]
 })
 
-export const getCourtsByVenue = createServerFn({ method: 'GET' }).handler(async (ctx: any) => {
-  const venueId = ctx.data as string
+export const getCourtsByVenue = createServerFn({ method: 'GET' })
+  .inputValidator((data: { venueId: string }) => data)
+  .handler(async ({ data }) => {
+  const venueId = data.venueId
   const db = await getDb()
 
   return db.select().from(courts).where(eq(courts.venueId, venueId)).orderBy(courts.name)
 })
 
-export const getCourtsBySport = createServerFn({ method: 'GET' }).handler(async (ctx: any) => {
-  const sportTypeId = ctx.data as string
+export const getCourtsBySport = createServerFn({ method: 'GET' })
+  .inputValidator((data: string) => data)
+  .handler(async ({ data: sportTypeId }) => {
   const db = await getDb()
 
   return db.select().from(courts).where(eq(courts.sportTypeId, sportTypeId)).orderBy(courts.name)
 })
 
-export const deactivateCourt = createServerFn({ method: 'POST' }).handler(async (ctx: any) => {
-  const courtId = ctx.data as string
+export const deactivateCourt = createServerFn({ method: 'POST' })
+  .inputValidator((data: string) => data)
+  .handler(async ({ data: courtId }) => {
   const db = await getDb()
 
   await db.update(courts).set({ isActive: false, updatedAt: new Date() }).where(eq(courts.id, courtId))
@@ -207,13 +219,15 @@ export const deactivateCourt = createServerFn({ method: 'POST' }).handler(async 
 
 // ============== FACILITY MANAGEMENT ==============
 
-export const linkFacilityToVenue = createServerFn({ method: 'POST' }).handler(async (ctx: any) => {
-  const { venueId, facilityId, isAvailable, notes } = ctx.data as {
+export const linkFacilityToVenue = createServerFn({ method: 'POST' })
+  .inputValidator((data: {
     venueId: string
     facilityId: string
     isAvailable?: boolean
     notes?: string
-  }
+  }) => data)
+  .handler(async ({ data }) => {
+  const { venueId, facilityId, isAvailable, notes } = data
   const db = await getDb()
 
   // Check if already linked
@@ -242,13 +256,15 @@ export const linkFacilityToVenue = createServerFn({ method: 'POST' }).handler(as
   return { id: linkId, success: true }
 })
 
-export const linkFacilityToCourt = createServerFn({ method: 'POST' }).handler(async (ctx: any) => {
-  const { courtId, facilityId, isAvailable, notes } = ctx.data as {
+export const linkFacilityToCourt = createServerFn({ method: 'POST' })
+  .inputValidator((data: {
     courtId: string
     facilityId: string
     isAvailable?: boolean
     notes?: string
-  }
+  }) => data)
+  .handler(async ({ data }) => {
+  const { courtId, facilityId, isAvailable, notes } = data
   const db = await getDb()
 
   // Check if already linked
@@ -277,12 +293,14 @@ export const linkFacilityToCourt = createServerFn({ method: 'POST' }).handler(as
   return { id: linkId, success: true }
 })
 
-export const updateFacilityAvailability = createServerFn({ method: 'POST' }).handler(async (ctx: any) => {
-  const { facilityLinkId, isVenue, isAvailable } = ctx.data as {
+export const updateFacilityAvailability = createServerFn({ method: 'POST' })
+  .inputValidator((data: {
     facilityLinkId: string
     isVenue: boolean
     isAvailable: boolean
-  }
+  }) => data)
+  .handler(async ({ data }) => {
+  const { facilityLinkId, isVenue, isAvailable } = data
   const db = await getDb()
 
   const table = isVenue ? venueFacilities : courtFacilities
@@ -292,8 +310,10 @@ export const updateFacilityAvailability = createServerFn({ method: 'POST' }).han
   return { success: true }
 })
 
-export const getVenueFacilities = createServerFn({ method: 'GET' }).handler(async (ctx: any) => {
-  const venueId = ctx.data as string
+export const getVenueFacilities = createServerFn({ method: 'GET' })
+  .inputValidator((data: { venueId: string }) => data)
+  .handler(async ({ data }) => {
+  const venueId = data.venueId
   const db = await getDb()
 
   const result = await db
@@ -312,8 +332,10 @@ export const getVenueFacilities = createServerFn({ method: 'GET' }).handler(asyn
   return result
 })
 
-export const getCourtFacilities = createServerFn({ method: 'GET' }).handler(async (ctx: any) => {
-  const courtId = ctx.data as string
+export const getCourtFacilities = createServerFn({ method: 'GET' })
+  .inputValidator((data: { courtId: string }) => data)
+  .handler(async ({ data }) => {
+  const courtId = data.courtId
   const db = await getDb()
 
   const result = await db
@@ -331,3 +353,59 @@ export const getCourtFacilities = createServerFn({ method: 'GET' }).handler(asyn
 
   return result
 })
+
+export const getAllFacilities = createServerFn({ method: 'GET' }).handler(async () => {
+  const db = await getDb()
+  return db.select().from(facilities).orderBy(facilities.name)
+})
+
+export const unlinkFacilityFromVenue = createServerFn({ method: 'POST' })
+  .inputValidator((data: { id: string }) => data)
+  .handler(async ({ data }) => {
+    const { id } = data
+    const db = await getDb()
+
+    await db.delete(venueFacilities).where(eq(venueFacilities.id, id))
+
+    return { success: true }
+  })
+
+export const unlinkFacilityFromCourt = createServerFn({ method: 'POST' })
+  .inputValidator((data: { id: string }) => data)
+  .handler(async ({ data }) => {
+    const { id } = data
+    const db = await getDb()
+
+    await db.delete(courtFacilities).where(eq(courtFacilities.id, id))
+
+    return { success: true }
+  })
+
+export const updateFacilityVenueLink = createServerFn({ method: 'POST' })
+  .inputValidator((data: { id: string; isAvailable?: boolean }) => data)
+  .handler(async ({ data }) => {
+    const { id, isAvailable } = data
+    const db = await getDb()
+
+    const updates: Record<string, any> = { updatedAt: new Date() }
+    if (isAvailable !== undefined) updates.isAvailable = isAvailable
+
+    await db.update(venueFacilities).set(updates).where(eq(venueFacilities.id, id))
+
+    return { success: true }
+  })
+
+export const updateFacilityCourtLink = createServerFn({ method: 'POST' })
+  .inputValidator((data: { id: string; isAvailable?: boolean }) => data)
+  .handler(async ({ data }) => {
+    const { id, isAvailable } = data
+    const db = await getDb()
+
+    const updates: Record<string, any> = { updatedAt: new Date() }
+    if (isAvailable !== undefined) updates.isAvailable = isAvailable
+
+    await db.update(courtFacilities).set(updates).where(eq(courtFacilities.id, id))
+
+    return { success: true }
+  })
+
