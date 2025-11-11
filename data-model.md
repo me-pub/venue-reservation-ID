@@ -73,7 +73,47 @@ Represents individual courts within a venue.
 | created_at | DateTime | Creation timestamp | Auto-generated |
 | updated_at | DateTime | Last update timestamp | Auto-generated |
 
-### 5. Booking
+### 5. Facility
+Represents amenities and features available at venues or courts.
+
+| Field | Type | Description | Constraints |
+|-------|------|-------------|-------------|
+| id | UUID/String | Primary key | Unique, Auto-generated |
+| name | String | Facility name (e.g., "Parking", "Showers", "Equipment Rental") | Required |
+| description | Text | Facility details | Optional |
+| category | Enum | 'amenity', 'service', 'equipment' | Required |
+| icon | String | Icon identifier for UI display | Optional |
+| is_active | Boolean | Whether facility is available | Default: true |
+| created_at | DateTime | Creation timestamp | Auto-generated |
+| updated_at | DateTime | Last update timestamp | Auto-generated |
+
+### 6. VenueFacility
+Junction table linking venues to their available facilities.
+
+| Field | Type | Description | Constraints |
+|-------|------|-------------|-------------|
+| id | UUID/String | Primary key | Unique, Auto-generated |
+| venue_id | UUID/String | Foreign key to Venue | Required |
+| facility_id | UUID/String | Foreign key to Facility | Required |
+| is_available | Boolean | Whether facility is currently available at this venue | Default: true |
+| notes | Text | Additional notes about the facility at this venue | Optional |
+| created_at | DateTime | Creation timestamp | Auto-generated |
+| updated_at | DateTime | Last update timestamp | Auto-generated |
+
+### 7. CourtFacility
+Junction table linking courts to their available facilities.
+
+| Field | Type | Description | Constraints |
+|-------|------|-------------|-------------|
+| id | UUID/String | Primary key | Unique, Auto-generated |
+| court_id | UUID/String | Foreign key to Court | Required |
+| facility_id | UUID/String | Foreign key to Facility | Required |
+| is_available | Boolean | Whether facility is currently available at this court | Default: true |
+| notes | Text | Additional notes about the facility at this court | Optional |
+| created_at | DateTime | Creation timestamp | Auto-generated |
+| updated_at | DateTime | Last update timestamp | Auto-generated |
+
+### 8. Booking
 Represents reservations made by users.
 
 | Field | Type | Description | Constraints |
@@ -91,7 +131,7 @@ Represents reservations made by users.
 | created_at | DateTime | Booking creation timestamp | Auto-generated |
 | updated_at | DateTime | Last update timestamp | Auto-generated |
 
-### 6. Payment
+### 9. Payment
 Represents payment transactions for bookings.
 
 | Field | Type | Description | Constraints |
@@ -107,17 +147,46 @@ Represents payment transactions for bookings.
 | created_at | DateTime | Payment creation timestamp | Auto-generated |
 | updated_at | DateTime | Last update timestamp | Auto-generated |
 
+## Example Facilities
+
+### Common Venue Facilities (Amenities)
+- **Parking**: Free or paid parking spaces
+- **Showers**: Changing facilities with showers
+- **Lockers**: Secure storage for personal belongings
+- **Cafeteria**: On-site food and beverage service
+- **WiFi**: Free wireless internet access
+- **Restrooms**: Public restroom facilities
+
+### Common Court Facilities (Equipment & Services)
+- **Equipment Rental**: Ball rental, racket rental, etc.
+- **Lighting**: Floodlights for evening play
+- **Scoreboard**: Electronic or manual scoring display
+- **Seating**: Spectator seating areas
+- **Storage**: Equipment storage facilities
+- **Maintenance Tools**: On-site maintenance equipment
+
+### Facility Categories
+- **Amenity**: Physical infrastructure (parking, showers, restrooms)
+- **Service**: Operational services (equipment rental, WiFi)
+- **Equipment**: Sports-specific gear (balls, rackets, scoreboards)
+
 ## Relationships
 
 ### One-to-Many Relationships
 - **SportType → Courts**: One sport type can have multiple courts
 - **Venue → Courts**: One venue can have multiple courts
+- **Venue → VenueFacilities**: One venue can have multiple facilities
+- **Court → CourtFacilities**: One court can have multiple facilities
+- **Facility → VenueFacilities**: One facility can be at multiple venues
+- **Facility → CourtFacilities**: One facility can be at multiple courts
 - **User → Bookings**: One user can have multiple bookings
 - **Court → Bookings**: One court can have multiple bookings over time
 - **Booking → Payment**: One booking can have one payment (1:1 in practice, but modeled as 1:1)
 
 ### Many-to-Many Relationships
 - **Venue ↔ SportType**: Venues can offer multiple sport types, sport types can be at multiple venues (junction table: venue_sport_types)
+- **Venue ↔ Facility**: Venues can have multiple facilities, facilities can be at multiple venues (junction table: venue_facilities)
+- **Court ↔ Facility**: Courts can have multiple facilities, facilities can be at multiple courts (junction table: court_facilities)
 
 ### Business Rules
 1. **No Double Bookings**: A court cannot have overlapping bookings on the same date/time
@@ -130,6 +199,8 @@ Represents payment transactions for bookings.
 8. **Cancellation Policy**: Bookings can be cancelled up to Y hours before start time
 9. **Payment Required**: Confirmed bookings require payment completion
 10. **Role-Based Access**: Admins can manage all bookings; customers can only manage their own
+11. **Facility Management**: Facilities can be venue-wide or court-specific; availability can be toggled per location
+12. **Facility Categories**: Facilities are categorized as amenities (parking, showers), services (equipment rental), or equipment (balls, rackets)
 
 ## Additional Considerations
 - **Time Zones**: All times should be stored in UTC with proper conversion for display
@@ -137,8 +208,10 @@ Represents payment transactions for bookings.
 - **Pricing**: Courts have hourly rates (venue default + court override); use court rate if set, otherwise venue default
 - **Maintenance**: Courts can be marked as unavailable for maintenance
 - **Sport Types**: Venues offer multiple sport types; courts are assigned to specific sport types
+- **Facilities**: Venues and courts can have associated facilities (amenities, services, equipment) for better user experience
+- **Facility Availability**: Facilities can be temporarily unavailable (maintenance, seasonal) and marked accordingly
 - **Notifications**: Email/SMS reminders for upcoming bookings
-- **Reporting**: Analytics on court usage, revenue, etc.
+- **Reporting**: Analytics on court usage, revenue, and facility utilization
 
 ## System Flow
 
