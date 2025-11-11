@@ -10,19 +10,56 @@ const getDb = async () => (await import('./db')).db
 export const createBooking = createServerFn({ method: 'POST' })
   .inputValidator(
     (data: any): {
-      userId: string
+      userId?: string
+      customerName?: string
+      customerEmail?: string
+      customerPhone?: string
       courtId: string
-      bookingDate: string // YYYY-MM-DD
-      startTime: string // HH:MM
-      endTime: string // HH:MM
+      bookingDate: string | Date
+      startTime: string
+      endTime: string
       durationHours: number
-      totalPrice: number
-      notes?: string
+      totalPrice: string | number
+      notes?: string | null
+      paymentMethod?: string
     } => data
   )
   .handler(async ({ data }: any) => {
-    const { userId, courtId, bookingDate, startTime, endTime, durationHours, totalPrice, notes } = data
     const db = await getDb()
+    let { userId, customerName, customerEmail, customerPhone, courtId, bookingDate, startTime, endTime, durationHours, totalPrice, notes, paymentMethod } = data
+
+    // If no userId provided, find or create user from customer details
+    if (!userId) {
+      if (!customerEmail || !customerPhone) {
+        throw new Error('Either userId or customer email/phone must be provided')
+      }
+
+      // Try to find existing user by email
+      const existingUsers = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, customerEmail))
+
+      if (existingUsers.length > 0) {
+        userId = existingUsers[0].id
+      } else {
+        // Create new user
+        userId = randomUUID()
+        await db.insert(users).values({
+          id: userId,
+          name: customerName || 'Walk-in Customer',
+          email: customerEmail,
+          phone: customerPhone,
+          role: 'customer',
+          createdById: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })
+      }
+    }
+
+    // Normalize bookingDate
+    const normalizedDate = typeof bookingDate === 'string' ? bookingDate : bookingDate.toISOString().split('T')[0]
 
     // Check for conflicts
     const conflicts = await db
@@ -31,7 +68,7 @@ export const createBooking = createServerFn({ method: 'POST' })
       .where(
         and(
           eq(bookings.courtId, courtId),
-          eq(bookings.bookingDate, bookingDate as any),
+          eq(bookings.bookingDate, normalizedDate as any),
           eq(bookings.status, 'confirmed' as any)
         )
       )
@@ -40,7 +77,7 @@ export const createBooking = createServerFn({ method: 'POST' })
     for (const existing of conflicts) {
       const existingStart = existing.startTime
       const existingEnd = existing.endTime
-      if ((startTime < existingEnd && endTime > existingStart)) {
+      if (startTime < existingEnd && endTime > existingStart) {
         throw new Error('Court already booked for this time slot')
       }
     }
@@ -50,20 +87,38 @@ export const createBooking = createServerFn({ method: 'POST' })
       id: bookingId,
       userId,
       courtId,
-      bookingDate: bookingDate as any,
+      bookingDate: normalizedDate as any,
       startTime: startTime as any,
       endTime: endTime as any,
       durationHours,
       totalPrice: totalPrice.toString() as any,
-      status: 'pending',
+      status: 'confirmed', // Staff-created bookings are confirmed
       notes: notes || null,
       createdAt: new Date(),
       updatedAt: new Date(),
     })
 
+    // Create payment if payment method provided
+    if (paymentMethod) {
+      const paymentId = randomUUID()
+      await db.insert(payments).values({
+        id: paymentId,
+        bookingId,
+        amount: totalPrice.toString() as any,
+        currency: 'IDR',
+        method: paymentMethod as any,
+        status: 'pending',
+        transactionId: null,
+        paidAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+    }
+
     return {
       id: bookingId,
-      status: 'pending',
+      userId,
+      status: 'confirmed',
       totalPrice,
     }
   })

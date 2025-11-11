@@ -18,6 +18,7 @@ import { Route as ApiMasterDataRouteImport } from './routes/api/master-data'
 import { Route as DemoStartServerFuncsRouteImport } from './routes/demo/start.server-funcs'
 import { Route as DemoStartApiRequestRouteImport } from './routes/demo/start.api-request'
 import { Route as DemoApiNamesRouteImport } from './routes/demo/api.names'
+import { Route as AdminBookingsCreateRouteImport } from './routes/admin.bookings.create'
 import { Route as DemoStartSsrIndexRouteImport } from './routes/demo/start.ssr.index'
 import { Route as DemoStartSsrSpaModeRouteImport } from './routes/demo/start.ssr.spa-mode'
 import { Route as DemoStartSsrFullSsrRouteImport } from './routes/demo/start.ssr.full-ssr'
@@ -68,6 +69,11 @@ const DemoApiNamesRoute = DemoApiNamesRouteImport.update({
   path: '/demo/api/names',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminBookingsCreateRoute = AdminBookingsCreateRouteImport.update({
+  id: '/bookings/create',
+  path: '/bookings/create',
+  getParentRoute: () => AdminRoute,
+} as any)
 const DemoStartSsrIndexRoute = DemoStartSsrIndexRouteImport.update({
   id: '/demo/start/ssr/',
   path: '/demo/start/ssr/',
@@ -91,11 +97,12 @@ const DemoStartSsrDataOnlyRoute = DemoStartSsrDataOnlyRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/booking': typeof BookingRoute
   '/login': typeof LoginRoute
   '/my-bookings': typeof MyBookingsRoute
   '/api/master-data': typeof ApiMasterDataRoute
+  '/admin/bookings/create': typeof AdminBookingsCreateRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
@@ -106,11 +113,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/booking': typeof BookingRoute
   '/login': typeof LoginRoute
   '/my-bookings': typeof MyBookingsRoute
   '/api/master-data': typeof ApiMasterDataRoute
+  '/admin/bookings/create': typeof AdminBookingsCreateRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
@@ -122,11 +130,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/booking': typeof BookingRoute
   '/login': typeof LoginRoute
   '/my-bookings': typeof MyBookingsRoute
   '/api/master-data': typeof ApiMasterDataRoute
+  '/admin/bookings/create': typeof AdminBookingsCreateRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
   '/demo/start/server-funcs': typeof DemoStartServerFuncsRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/my-bookings'
     | '/api/master-data'
+    | '/admin/bookings/create'
     | '/demo/api/names'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/my-bookings'
     | '/api/master-data'
+    | '/admin/bookings/create'
     | '/demo/api/names'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/my-bookings'
     | '/api/master-data'
+    | '/admin/bookings/create'
     | '/demo/api/names'
     | '/demo/start/api-request'
     | '/demo/start/server-funcs'
@@ -185,7 +197,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   BookingRoute: typeof BookingRoute
   LoginRoute: typeof LoginRoute
   MyBookingsRoute: typeof MyBookingsRoute
@@ -264,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoApiNamesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/bookings/create': {
+      id: '/admin/bookings/create'
+      path: '/bookings/create'
+      fullPath: '/admin/bookings/create'
+      preLoaderRoute: typeof AdminBookingsCreateRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/demo/start/ssr/': {
       id: '/demo/start/ssr/'
       path: '/demo/start/ssr'
@@ -295,9 +314,19 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminBookingsCreateRoute: typeof AdminBookingsCreateRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminBookingsCreateRoute: AdminBookingsCreateRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   BookingRoute: BookingRoute,
   LoginRoute: LoginRoute,
   MyBookingsRoute: MyBookingsRoute,

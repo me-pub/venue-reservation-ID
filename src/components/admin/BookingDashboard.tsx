@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { Calendar, Clock, User, MapPin, DollarSign, Trash2, Check, X } from 'lucide-react'
+import { Calendar, Clock, User, MapPin, DollarSign, Trash2, Check, X, Plus } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 import { getAllBookings, cancelBooking, confirmBooking } from '../../server/booking.server'
 
 interface BookingRecord {
@@ -17,6 +18,7 @@ interface BookingRecord {
 }
 
 export const BookingDashboard: React.FC = () => {
+  const navigate = useNavigate()
   const [bookings, setBookings] = useState<BookingRecord[]>([])
   const [filteredBookings, setFilteredBookings] = useState<BookingRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -147,8 +149,17 @@ export const BookingDashboard: React.FC = () => {
           <Calendar className="w-8 h-8 text-blue-600" />
           Bookings Management
         </h1>
-        <div className="text-sm text-gray-600">
-          Total: <span className="font-semibold">{filteredBookings.length}</span> bookings
+        <div className="flex items-center gap-4">
+          <div className="text-sm text-gray-600">
+            Total: <span className="font-semibold">{filteredBookings.length}</span> bookings
+          </div>
+          <button
+            onClick={() => navigate({ to: '/admin/bookings/create' })}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 font-medium transition-colors"
+          >
+            <Plus className="w-5 h-5" />
+            Create Booking
+          </button>
         </div>
       </div>
 
