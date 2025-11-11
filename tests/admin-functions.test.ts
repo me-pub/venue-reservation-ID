@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, afterAll, beforeEach } from 'vitest'
 import { randomUUID } from 'crypto'
 import { eq } from 'drizzle-orm'
 import { db } from '../src/server/db'
@@ -25,8 +25,7 @@ const cleanup = async () => {
 // ============== AUTH TESTS ==============
 
 describe('Authentication Server Functions', () => {
-  beforeEach(cleanup)
-  afterEach(cleanup)
+  afterAll(cleanup)
 
   it('should create a user with valid data', async () => {
     const userId = randomUUID()
@@ -157,8 +156,7 @@ describe('Authentication Server Functions', () => {
 // ============== ADMIN VENUE TESTS ==============
 
 describe('Admin Venue Management', () => {
-  beforeEach(cleanup)
-  afterEach(cleanup)
+  afterAll(cleanup)
 
   it('should create venue with all details', async () => {
     const venueId = randomUUID()
@@ -242,9 +240,9 @@ describe('Admin Court Management', () => {
   let venueId: string
   let sportTypeId: string
 
-  beforeEach(async () => {
-    await cleanup()
+  afterAll(cleanup)
 
+  beforeEach(async () => {
     // Create prerequisite venue and sport type
     venueId = randomUUID()
     await db.insert(venues).values({
@@ -273,8 +271,6 @@ describe('Admin Court Management', () => {
       updatedAt: new Date(),
     })
   })
-
-  afterEach(cleanup)
 
   it('should create court with venue and sport association', async () => {
     const courtId = randomUUID()
@@ -375,9 +371,9 @@ describe('Facility Management', () => {
   let facilityId: string
   let sportTypeId: string
 
-  beforeEach(async () => {
-    await cleanup()
+  afterAll(cleanup)
 
+  beforeEach(async () => {
     // Create prerequisites
     venueId = randomUUID()
     await db.insert(venues).values({
@@ -424,7 +420,7 @@ describe('Facility Management', () => {
     facilityId = randomUUID()
     await db.insert(facilities).values({
       id: facilityId,
-      name: 'Parking',
+      name: `Parking${Date.now()}`,
       description: 'Free parking',
       category: 'amenity',
       icon: 'parking',
@@ -433,8 +429,6 @@ describe('Facility Management', () => {
       updatedAt: new Date(),
     })
   })
-
-  afterEach(cleanup)
 
   it('should link facility to venue', async () => {
     const linkId = randomUUID()
