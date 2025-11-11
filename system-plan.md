@@ -35,20 +35,159 @@
 
 ## Implementation Plan
 
-### Epic 1: Foundation & Database Setup
+### Epic 1: Project Setup & Landing Page Implementation
+**Goal**: Establish the TanStack Start project foundation and implement the exact customer-facing landing page from the UI reference.
+
+**Stories**:
+- Initialize TanStack Start project with TypeScript and Tailwind CSS
+- Set up project structure (routes, components, styles)
+- Implement exact landing page design from ui-reference/landing-page.html
+- Configure responsive design and dark mode support
+- Set up basic routing for landing page sections
+- Ensure pixel-perfect match with reference design
+
+**Acceptance Criteria**:
+- TanStack Start project running locally
+- Landing page visually identical to reference
+- Responsive design working on mobile/desktop
+- Dark mode toggle functional
+- All interactive elements (buttons, links) functional
+- Venue tabs and court selection UI implemented
+
+### Epic 2: Database & Backend Foundation
 **Goal**: Establish the core system architecture and data persistence layer.
 
 **Stories**:
-- Set up TanStack Start project with TypeScript
 - Configure MySQL database with Docker
 - Implement Drizzle ORM schema based on data-model.md
 - Create database migrations
-- Set up basic project structure (routes, components, server functions)
+- Set up basic server functions structure
+- Implement SportType, Venue, Court entities
+- Add basic CRUD operations for master data
 
 **Acceptance Criteria**:
 - Database schema deployed and verified
-- Basic TanStack Start app running locally
 - Drizzle types generated correctly
+- Basic server functions for data operations
+- Master data (sport types, venues, courts) manageable
+
+### Epic 3: Authentication System
+**Goal**: Implement user authentication with staff/admin roles and extensible OAuth.
+
+**Stories**:
+- Configure TanStack Start authentication
+- Create login/logout functionality
+- Implement role-based access (customer, staff, admin)
+- Add user registration (self and admin-created)
+- Set up session management
+- Prepare OAuth hooks for future Google/Azure integration
+
+**Acceptance Criteria**:
+- Staff/admin can log in
+- Users can be created by staff during booking
+- Role-based route protection implemented
+- Session persists across page reloads
+
+### Epic 4: Admin Dashboard & Venue Management
+**Goal**: Build admin interface for managing venues, courts, and their configurations.
+
+**Stories**:
+- Implement admin dashboard layout from back-office.html reference
+- Create venue CRUD operations with operating hours and pricing
+- Implement court CRUD with sport type association
+- Add venue-court relationship management
+- Build sidebar navigation (Dashboard, Bookings, Venues, etc.)
+- Implement admin authentication and role checks
+
+**Acceptance Criteria**:
+- Admin dashboard accessible to staff/admin users
+- Venues and courts can be created/edited with all fields
+- Operating hours and pricing configurable at venue/court levels
+- UI matches back-office.html reference design
+
+### Epic 5: Booking System Core
+**Goal**: Implement the staff-driven booking workflow.
+
+**Stories**:
+- Create booking CRUD operations
+- Implement availability checking logic
+- Add user creation/lookup during booking
+- Build staff booking interface (4-step wizard)
+- Implement booking validation (hourly slots, no conflicts)
+- Add booking status management (confirmed, cancelled, completed)
+
+**Acceptance Criteria**:
+- Staff can create bookings for customers
+- System prevents double bookings
+- Users are created automatically if not existing
+- Bookings respect 1-day advance booking limit
+- Booking data is properly linked to users and courts
+
+### Epic 6: Payment & Booking Completion
+**Goal**: Handle manual payment flagging and booking lifecycle.
+
+**Stories**:
+- Implement payment status tracking (manual admin flagging)
+- Add booking completion workflow
+- Create payment history view
+- Implement booking cancellation logic
+- Add revenue reporting basics
+
+**Acceptance Criteria**:
+- Admins can mark payments as completed
+- Booking status updates based on payment
+- Cancellation respects time policies
+- Basic revenue metrics available
+
+### Epic 7: Customer Portal & Booking Management
+**Goal**: Customer-facing features for viewing and managing bookings.
+
+**Stories**:
+- Create customer login/registration
+- Build booking history view
+- Implement booking cancellation (customer-side)
+- Add booking details page
+- Create customer dashboard
+
+**Acceptance Criteria**:
+- Customers can view their bookings
+- Customers can cancel bookings within policy
+- User-friendly booking history display
+- Responsive design (mobile-friendly)
+
+### Epic 8: Reporting & Analytics
+**Goal**: Comprehensive admin tools and business insights.
+
+**Stories**:
+- Build admin dashboard with key metrics
+- Implement booking calendar view
+- Add court utilization reports
+- Create revenue analytics
+- Build user management interface
+- Add system settings management
+
+**Acceptance Criteria**:
+- Admins can view all bookings and courts
+- Calendar view shows daily bookings
+- Basic reports on revenue and utilization
+- Admin can manage users and system settings
+
+### Epic 9: Deployment & Production Setup
+**Goal**: Docker-based deployment and production readiness.
+
+**Stories**:
+- Create Docker Compose setup (app + MySQL)
+- Configure production environment variables
+- Set up database backups
+- Implement health checks
+- Add deployment scripts
+- Configure reverse proxy if needed
+
+**Acceptance Criteria**:
+- Application runs in Docker containers
+- Database persists data across restarts
+- Environment-specific configurations work
+- Basic monitoring and logging in place
 
 ### Epic 2: Authentication System
 **Goal**: Implement user authentication with staff/admin roles and extensible OAuth.
@@ -172,23 +311,23 @@
 
 ### Phase 1: Core Foundation (Epics 1-2)
 **Duration**: 2-3 weeks
-**Focus**: Get the basic system running with auth and data layer
-**Deliverables**: Working TanStack Start app with database and login
+**Focus**: Get the landing page and database layer working
+**Deliverables**: Working TanStack Start app with landing page and database schema
 
-### Phase 2: Booking Workflow (Epics 3-4)
+### Phase 2: Authentication & Admin Basics (Epics 3-4)
 **Duration**: 3-4 weeks
-**Focus**: Implement venue/court management and core booking functionality
-**Deliverables**: Staff can create bookings, manage courts
+**Focus**: Implement auth and basic admin venue/court management
+**Deliverables**: Staff can log in and manage venues/courts
 
-### Phase 3: User Experience & Admin Tools (Epics 5-7)
+### Phase 3: Booking Workflow (Epics 5-6)
 **Duration**: 3-4 weeks
-**Focus**: Customer portal, admin dashboard, and reporting
-**Deliverables**: Full-featured system with user and admin interfaces
+**Focus**: Core booking functionality and payment handling
+**Deliverables**: Staff can create bookings with payment tracking
 
-### Phase 4: Production & Polish (Epic 8 + Testing)
-**Duration**: 2-3 weeks
-**Focus**: Docker deployment, testing, and final optimizations
-**Deliverables**: Production-ready application
+### Phase 4: User Experience & Polish (Epics 7-9)
+**Duration**: 3-4 weeks
+**Focus**: Customer portal, reporting, and production deployment
+**Deliverables**: Full-featured system ready for production
 
 ## Risk Mitigation
 - **Database Complexity**: Start with simple queries, optimize later
