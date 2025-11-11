@@ -12,29 +12,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useMemo, useState, useEffect } from 'react'
 import { getMasterData } from '../server/master-data.server'
 import { getEntityImages } from '../server/image.server'
-import type { Venue, Court, SportType } from '../db/schema'
-
-const generateTimeSlots = () => {
-  const slots = []
-  for (let hour = 5; hour < 22; hour++) {
-    const isPM = hour >= 12
-    const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour
-    const timeString = `${displayHour}:00 ${isPM ? 'PM' : 'AM'}`
-    
-    // Mark some slots as booked for demo
-    const bookedSlots = ['9:00 AM', '11:00 AM', '3:00 PM', '4:00 PM', '7:00 PM']
-    const isBooked = bookedSlots.includes(timeString)
-    
-    slots.push({
-      time: timeString,
-      isAvailable: !isBooked,
-      isBooked: isBooked,
-    })
-  }
-  return slots
-}
-
-const timeSlots = generateTimeSlots()
+import { getAvailableSlots } from '../server/booking.server'
 
 const steps: {
   title: string
@@ -70,7 +48,9 @@ function LandingPage() {
   const [venues, setVenues] = useState<any[]>([])
   const [courts, setCourts] = useState<any[]>([])
   const [venueImages, setVenueImages] = useState<Record<string, string>>({})
+  const [timeSlots, setTimeSlots] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [slotsLoading, setSlotsLoading] = useState(false)
   const [selectedVenue, setSelectedVenue] = useState<any>(null)
   const [selectedCourt, setSelectedCourt] = useState<any>(null)
   
@@ -132,6 +112,44 @@ function LandingPage() {
     fetchData()
   }, [upcomingDates])
 
+  // Fetch available time slots when court or date changes
+  useEffect(() => {
+    if (!selectedCourt || !selectedDate || !selectedVenue) return
+
+    const fetchSlots = async () => {
+      setSlotsLoading(true)
+      try {
+        const dateStr = selectedDate.toISOString().split('T')[0] // YYYY-MM-DD format
+        const slots = await getAvailableSlots({
+          data: {
+            courtId: selectedCourt.id,
+            bookingDate: dateStr,
+            operatingStart: selectedVenue.defaultOperatingHoursStart,
+            operatingEnd: selectedVenue.defaultOperatingHoursEnd,
+            slotDuration: 60, // 1 hour slots
+          },
+        })
+        
+        // Convert time format and mark as available/booked
+        const formattedSlots = slots.map((slot: any) => ({
+          time: convertTo12Hour(slot.startTime),
+          isAvailable: slot.available,
+          isBooked: !slot.available,
+          startTime: slot.startTime,
+          endTime: slot.endTime,
+        }))
+        setTimeSlots(formattedSlots)
+      } catch (error) {
+        console.error('Failed to load time slots:', error)
+        setTimeSlots([])
+      } finally {
+        setSlotsLoading(false)
+      }
+    }
+
+    fetchSlots()
+  }, [selectedCourt, selectedDate, selectedVenue])
+
   const weekday = selectedDate?.toLocaleDateString('en-US', {
     weekday: 'long',
   })
@@ -142,6 +160,14 @@ function LandingPage() {
         <p className="text-lg text-gray-600">Loading venues and courts...</p>
       </div>
     )
+  }
+
+  const convertTo12Hour = (timeStr: string): string => {
+    const [hours, minutes] = timeStr.split(':')
+    const hour = parseInt(hours, 10)
+    const isPM = hour >= 12
+    const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour
+    return `${displayHour}:${minutes} ${isPM ? 'PM' : 'AM'}`
   }
 
   const formatTimeString = (timeStr: string): string => {
@@ -437,25 +463,31 @@ function LandingPage() {
                   {weekday}, {selectedDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
                 </p>
               </div>
-              <div className="grid grid-cols-3 gap-2 text-sm sm:grid-cols-4">
-                {timeSlots.map((slot) => (
-                  <button
-                    key={slot.time}
-                    type="button"
-                    disabled={slot.isBooked}
-                    className={`flex flex-col items-center rounded-lg border px-2 py-2 text-center font-semibold transition ${
-                      slot.isBooked
-                        ? 'border-slate-300 bg-slate-100 text-slate-400 cursor-not-allowed'
-                        : 'border-green-300 bg-green-50 text-green-700 hover:bg-green-100 hover:border-green-400'
-                    }`}
-                  >
-                    <span className="text-xs">{slot.time}</span>
-                    <span className="text-xs font-normal mt-1">
-                      {slot.isBooked ? '✕ Booked' : '✓ Free'}
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {slotsLoading ? (
+                <div className="text-center py-8 text-gray-500">Loading available slots...</div>
+              ) : timeSlots.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">No available slots for this date</div>
+              ) : (
+                <div className="grid grid-cols-3 gap-2 text-sm sm:grid-cols-4">
+                  {timeSlots.map((slot) => (
+                    <button
+                      key={slot.time}
+                      type="button"
+                      disabled={slot.isBooked}
+                      className={`flex flex-col items-center rounded-lg border px-2 py-2 text-center font-semibold transition ${
+                        slot.isBooked
+                          ? 'border-slate-300 bg-slate-100 text-slate-400 cursor-not-allowed'
+                          : 'border-green-300 bg-green-50 text-green-700 hover:bg-green-100 hover:border-green-400'
+                      }`}
+                    >
+                      <span className="text-xs">{slot.time}</span>
+                      <span className="text-xs font-normal mt-1">
+                        {slot.isBooked ? '✕ Booked' : '✓ Free'}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>
