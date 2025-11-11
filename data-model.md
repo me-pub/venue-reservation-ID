@@ -140,109 +140,144 @@ Represents payment transactions for bookings.
 - **Notifications**: Email/SMS reminders for upcoming bookings
 - **Reporting**: Analytics on court usage, revenue, etc.
 
+## System Flow
+
+The venue-court booking system follows this primary user journey:
+
+```
+1. (Optional) User Registration
+   ↓
+2. User Browses Courts (Registered or Guest)
+   ↓
+3. User Confirms Booking via Phone/In-Person
+   ↓
+4. Staff Creates Booking (Auto-Registers User if Needed)
+   ↓
+5. Booking Reflects in Court Availability
+```
+
+### Key Characteristics:
+- **Registration is Optional**: Users can browse and inquire without creating an account
+- **Phone/In-Person Confirmation**: All bookings require direct contact with staff
+- **Staff-Driven Booking Creation**: Only staff can create confirmed bookings
+- **Automatic User Creation**: Unregistered users are auto-created during booking
+- **Real-time Availability**: Bookings immediately update court availability
+
 ## Data Flow
 
-This section outlines the key data flows and processes within the venue-court booking system.
+This section outlines the detailed data flows and processes within the system.
 
-### 1. User Registration and Authentication
+### 1. User Registration (Optional)
 ```
-Self-Registration: User Input → Validate → Create User Record → Send Confirmation
-Admin Creation: Staff Input (during booking) → Check Existing → Create/Update User → Link to Booking
+User Input → Validate → Create User Record → Send Confirmation Email → User Dashboard
 ```
 
-- **Self-Registration Steps**:
-  1. User provides registration details via app/website
+- **Optional Self-Registration**:
+  1. User provides registration details via website/app
   2. System validates email uniqueness and format
-  3. User record created with default 'customer' role
-  4. Welcome email sent with account details
-  5. User can now log in and manage bookings
+  3. User record created with 'customer' role
+  4. Welcome email sent (if notifications enabled)
+  5. User gains access to booking history and management
 
-- **Admin-Created Users**:
-  1. Staff receives booking request via phone/in-person
-  2. Staff enters customer details (name, phone, email) in system
-  3. System checks if user exists by email/phone
-  4. If exists: Updates contact info if needed
-  5. If new: Creates user record with 'customer' role, sets created_by to staff ID
-  6. User record linked to booking (no password initially - can be set later if user registers)
+- **Automatic Registration During Booking**:
+  1. Staff enters customer details during booking process
+  2. System checks for existing user by email/phone
+  3. If not found: Creates new user record with 'customer' role
+  4. Links user to booking with created_by = staff ID
 
-### 2. Court Availability Check
+### 2. Court Browsing & Availability Check
 ```
-User Request (date, court_id) → Query Bookings → Check Operating Hours → Return Available Slots
+User Request (venue/court/date) → Query Database → Apply Business Rules → Display Available Slots
 ```
 
-- **Steps**:
-  1. User selects date and court
-  2. System queries existing bookings for that date/court
-  3. Filters out booked time slots
-  4. Applies venue operating hours (e.g., 6 AM - 10 PM)
-  5. Returns list of available hourly slots
+- **Guest/Registered User Access**:
+  1. User browses venues and courts (no authentication required)
+  2. User selects specific court and date
+  3. System queries existing bookings for selected court/date
+  4. Applies operating hours (venue default or court override)
+  5. Filters available hourly slots (excludes booked times)
+  6. Displays real-time availability to user
 
-### 3. Booking Creation
-```
-Staff Input (customer details + booking info) → Check/Create User → Validate Availability → Calculate Price → Create Booking Record → Process Payment
-```
+- **Business Rules Applied**:
+  - Only show slots within operating hours
+  - Exclude already booked time slots
+  - Respect 1-day advance booking limit
+  - Show pricing information
 
-- **Steps**:
-  1. Staff enters customer details (name, phone, email) and booking preferences
-  2. System checks if user exists; creates new user if not (with created_by = staff ID)
-  3. Staff selects court, date, and time slots
-  4. System validates no conflicts and slots are on the hour
-  5. Calculates total price (hours × hourly_rate)
-  6. Creates booking with 'confirmed' status (since staff-approved)
-  7. Processes payment (cash for walk-ins, or initiates digital payment)
-  8. Sends booking confirmation to customer via email/SMS
-
-### 4. Payment Processing
+### 3. Booking Confirmation (Phone/In-Person)
 ```
-Booking ID → Payment Gateway → Update Payment Status → Update Booking Status → Send Confirmation
+User Contact → Staff Verification → Confirm Details → Proceed to Booking Creation
 ```
 
-- **Steps**:
-  1. User selects payment method
-  2. System sends payment request to gateway (e.g., Midtrans, Stripe)
-  3. Gateway processes payment
-  4. System updates payment and booking status
-  5. Sends booking confirmation to user
+- **Phone/In-Person Confirmation**:
+  1. User contacts venue via phone or visits in-person
+  2. Staff verifies court availability (real-time check)
+  3. Staff confirms booking details (court, date, time, duration)
+  4. User provides personal details (name, phone, email)
+  5. Staff proceeds to create booking in system
 
-### 5. Booking Management (View/Cancel)
+### 4. Staff Booking Creation
 ```
-User Request → Authenticate → Query Bookings → Display/List → Handle Cancellation
-```
-
-- **Steps**:
-  1. User requests booking list or details
-  2. System authenticates user and filters by user_id
-  3. Displays bookings with status and actions
-  4. For cancellation: Check policy → Update status → Send notification
-
-### 6. Admin Court Management
-```
-Admin Input → Validate → Update Court Record → Log Changes
+Staff Input → User Lookup/Creation → Availability Validation → Price Calculation → Booking Record → Payment Processing
 ```
 
-- **Steps**:
-  1. Admin adds/edits court details
-  2. System validates venue association
-  3. Updates court record (rate, availability, etc.)
-  4. Logs changes for audit trail
+- **Staff-Driven Process**:
+  1. Staff enters customer details (name, phone, email)
+  2. System searches for existing user or creates new one
+  3. Staff selects court, date, start time, duration
+  4. System validates availability and business rules
+  5. Calculates total price (duration × hourly rate)
+  6. Creates booking record with 'confirmed' status
+  7. Processes payment (cash or digital)
+  8. Updates court availability immediately
 
-### 7. Reporting and Analytics
+### 5. Availability Reflection
 ```
-Scheduled Query → Aggregate Data → Generate Reports → Store/Email Results
+New Booking → Update Database → Refresh Availability Views → Notify Stakeholders
 ```
 
-- **Steps**:
-  1. System runs daily/weekly queries on bookings/payments
-  2. Aggregates revenue, usage statistics
-  3. Generates reports (court utilization, revenue by period)
-  4. Stores reports or emails to admins
+- **Immediate Updates**:
+  1. Booking creation updates court availability in real-time
+  2. All availability views refresh automatically
+  3. Prevents double bookings for the same time slots
+  4. Staff can see updated availability instantly
+  5. Future bookings respect the new unavailability
+
+### Additional Flows
+
+### 6. Payment Processing
+```
+Booking Confirmed → Payment Method → Status Update → Booking Completion
+```
+
+- **Manual Payment Handling**:
+  1. Staff marks payment as completed (cash transactions)
+  2. System updates payment and booking status
+  3. Generates receipt/confirmation
+  4. Updates revenue tracking
+
+### 7. Booking Management
+```
+User/Staff Request → Authentication → Query Bookings → Display/Actions
+```
+
+- **Customer Access** (if registered):
+  1. View booking history
+  2. Cancel bookings (within policy)
+  3. Update contact information
+
+- **Staff/Admin Access**:
+  1. View all bookings
+  2. Modify booking details
+  3. Cancel bookings
+  4. Manage payments and status
 
 ### Key Data Flow Principles
 - **Real-time Validation**: All booking requests validated against current data
-- **Atomic Transactions**: Payment and booking status updates happen together
-- **Audit Trail**: All changes logged with timestamps and user context
-- **Asynchronous Processing**: Email notifications and report generation can be queued
-- **Caching**: Frequently accessed data (court availability) cached for performance
+- **Atomic Transactions**: User creation and booking happen together
+- **Immediate Availability Updates**: No caching delays for availability
+- **Staff Authorization**: Only staff can create confirmed bookings
+- **Guest-Friendly Browsing**: No registration required for viewing availability
 
 ## Next Steps
 1. Choose database technology (e.g., PostgreSQL, MySQL)
