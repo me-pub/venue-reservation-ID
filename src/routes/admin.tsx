@@ -6,6 +6,7 @@ import { CourtDashboard } from '../components/admin/CourtDashboard'
 import { OverviewDashboard } from '../components/admin/OverviewDashboard'
 import { FacilityDashboard } from '../components/admin/FacilityDashboard'
 import { BookingDashboard } from '../components/admin/BookingDashboard'
+import { PaymentDashboard } from '../components/admin/PaymentDashboard'
 import { ProtectedRoute } from '../components/ProtectedRoute'
 
 export const Route = createFileRoute('/admin')({
@@ -35,6 +36,8 @@ function AdminPage() {
         return <FacilityDashboard />
       case 'bookings':
         return <BookingDashboard />
+      case 'payments':
+        return <PaymentDashboard />
       case 'users':
         return (
           <div className="text-center py-12">

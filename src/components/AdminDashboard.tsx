@@ -8,12 +8,13 @@ import {
   Calendar,
   Users,
   Zap,
+  CreditCard,
   LogOut,
   Menu,
   X,
 } from 'lucide-react'
 
-export type DashboardTab = 'dashboard' | 'venues' | 'courts' | 'facilities' | 'bookings' | 'users'
+export type DashboardTab = 'dashboard' | 'venues' | 'courts' | 'facilities' | 'bookings' | 'payments' | 'users'
 
 interface AdminDashboardProps {
   activeTab: DashboardTab
@@ -65,6 +66,12 @@ export function AdminDashboard({
       label: 'Bookings',
       icon: Calendar,
       description: 'View and manage bookings',
+    },
+    {
+      id: 'payments' as const,
+      label: 'Payments',
+      icon: CreditCard,
+      description: 'Manage payments',
     },
     {
       id: 'users' as const,
