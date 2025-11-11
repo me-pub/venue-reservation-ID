@@ -9,85 +9,10 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
-
-const venues = [
-  {
-    name: 'City Sports Complex',
-    description:
-      'Our premier multi-sport facility with exception lighting, court lines for every major game, and community court attendants ready to assist.',
-    location: 'Jakarta, Indonesia',
-    hours: 'Mon — Sun · 6:00 AM — 10:00 PM',
-    pricing: '$40 / hour per court',
-    image:
-      'https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&w=1400&q=80',
-    availableSports: ['Basketball', 'Futsal', 'Volleyball', 'Badminton'],
-    operatingHours: [
-      { label: 'Mon — Fri', time: '6:00 AM — 10:00 PM' },
-      { label: 'Sat — Sun', time: '7:00 AM — 9:00 PM' },
-      { label: 'Private events', time: '5:00 AM — 1:00 AM' },
-    ],
-  },
-  {
-    name: 'Riverside Athletic Center',
-    description:
-      'Light-drenched courts beside the river with dedicated locker rooms, wifi lounges, and infrared temperature checks.',
-    location: 'Bandung, Indonesia',
-    hours: 'Mon — Sat · 6:00 AM — 9:00 PM',
-    pricing: '$35 / hour per court',
-    image:
-      'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1400&q=80',
-    availableSports: ['Basketball', 'Futsal', 'Pickleball'],
-    operatingHours: [
-      { label: 'Mon — Fri', time: '6:00 AM — 9:00 PM' },
-      { label: 'Sat — Sun', time: '7:00 AM — 8:00 PM' },
-      { label: 'League nights', time: '5:00 PM — 11:00 PM' },
-    ],
-  },
-  {
-    name: 'Mountain View Rec Park',
-    description:
-      'Outdoor courts with premium scoreboard displays, fresh air filtration, and scenic mountain views.',
-    location: 'Bogor, Indonesia',
-    hours: 'Tue — Sun · 7:00 AM — 11:00 PM',
-    pricing: '$32 / hour per court',
-    image:
-      'https://images.unsplash.com/photo-1454817699696-438ac2f1c6f5?auto=format&fit=crop&w=1400&q=80',
-    availableSports: ['Tennis', 'Basketball', 'Volleyball', 'Soccer'],
-    operatingHours: [
-      { label: 'Daily', time: '7:00 AM — 10:00 PM' },
-      { label: 'Sunrise sessions', time: '5:30 AM — 7:00 AM' },
-      { label: 'Night lights', time: '8:00 PM — 12:00 AM' },
-    ],
-  },
-]
-
-const courts = [
-  {
-    name: 'Basketball Court A',
-    type: 'Basketball',
-    description: 'Premium maple floor, LED scoreboard, and professional hoops.',
-    features: ['Maple flooring', 'LED scoreboard', 'Sound system'],
-  },
-  {
-    name: 'Basketball Court B',
-    type: 'Basketball',
-    description: 'Open layout with adjustable hoops and tinted viewing gallery.',
-    features: ['Adjustable hoops', 'Gallery seating', 'Air filtration'],
-  },
-  {
-    name: 'Full Pitch',
-    type: 'Futsal',
-    description: 'Indoor futsal pitch with edge netting and climate control.',
-    features: ['Climate control', 'Pitch netting', 'Team benches'],
-  },
-  {
-    name: 'Tenis Court 1',
-    type: 'Tennis',
-    description: 'All-weather hard court with Pro-spin surface lighting.',
-    features: ['Pro-spin surface', 'Floodlights', 'Ball machine'],
-  },
-]
+import { useMemo, useState, useEffect } from 'react'
+import { getMasterData } from '../server/master-data.server'
+import { getEntityImages } from '../server/image.server'
+import type { Venue, Court, SportType } from '../db/schema'
 
 const generateTimeSlots = () => {
   const slots = []
@@ -136,28 +61,26 @@ const steps: {
   },
 ]
 
-const contactInfo = {
-  phone: '+62 21 2920 555',
-  email: 'contact@sportvenues.com',
-  location: '129 Sporty Lane, Jakarta, ID',
-  hours: 'Mon — Sun · 6:00 AM — 10:00 PM',
-  map:
-    'https://images.unsplash.com/photo-1482192597420-4813f5b4c1c0?auto=format&fit=crop&w=1200&q=80',
-}
-
-const heroImage =
-  'https://images.unsplash.com/photo-1506956193162-9e2d05d9b1e0?auto=format&fit=crop&w=1600&q=80'
-
 export const Route = createFileRoute('/')({ component: LandingPage })
 
 function LandingPage() {
-  const [selectedVenue, setSelectedVenue] = useState(venues[0])
-  const [selectedCourt, setSelectedCourt] = useState(courts[0])
+  const heroImage =
+    'https://images.unsplash.com/photo-1506956193162-9e2d05d9b1e0?auto=format&fit=crop&w=1600&q=80'
+
+  const [venues, setVenues] = useState<any[]>([])
+  const [courts, setCourts] = useState<any[]>([])
+  const [venueImages, setVenueImages] = useState<Record<string, string>>({})
+  const [isLoading, setIsLoading] = useState(true)
+  const [selectedVenue, setSelectedVenue] = useState<any>(null)
+  const [selectedCourt, setSelectedCourt] = useState<any>(null)
+  
+  // Date management - start from today
   const baseDate = useMemo(() => {
-    const seed = new Date(2025, 0, 10)
-    seed.setHours(0, 0, 0, 0)
-    return seed
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    return today
   }, [])
+  
   const upcomingDates = useMemo(() => {
     return Array.from({ length: 14 }, (_, index) => {
       const date = new Date(baseDate)
@@ -165,20 +88,71 @@ function LandingPage() {
       return date
     })
   }, [baseDate])
-  const [selectedDate, setSelectedDate] = useState(upcomingDates[0])
+  
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null)
 
-  const weekday = selectedDate.toLocaleDateString('en-US', {
+  // Fetch data on mount
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await getMasterData()
+        setVenues(data.venues)
+        setCourts(data.courts)
+        
+        if (data.venues.length > 0) {
+          setSelectedVenue(data.venues[0])
+        }
+        if (data.courts.length > 0) {
+          setSelectedCourt(data.courts[0])
+        }
+        
+        // Set initial date to today
+        setSelectedDate(upcomingDates[0])
+        
+        // Load images for venues
+        const imageMap: Record<string, string> = {}
+        for (const venue of data.venues) {
+          try {
+            const images = await getEntityImages({ data: venue.id })
+            if (images.length > 0) {
+              imageMap[venue.id] = images[0].filePath
+            }
+          } catch (error) {
+            console.error('Failed to load images for venue:', venue.id)
+          }
+        }
+        setVenueImages(imageMap)
+      } catch (error) {
+        console.error('Failed to load master data:', error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [upcomingDates])
+
+  const weekday = selectedDate?.toLocaleDateString('en-US', {
     weekday: 'long',
   })
-  const dateListRef = useRef<HTMLDivElement>(null)
-  const scrollDates = (direction: 'left' | 'right') => {
-    const el = dateListRef.current
-    if (!el) return
-    el.scrollBy({
-      left: direction === 'left' ? -220 : 220,
-      behavior: 'smooth',
-    })
+
+  if (isLoading || !selectedVenue || !selectedCourt || !selectedDate) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <p className="text-lg text-gray-600">Loading venues and courts...</p>
+      </div>
+    )
   }
+
+  const formatTimeString = (timeStr: string): string => {
+    const [hours, minutes] = timeStr.split(':')
+    const hour = parseInt(hours, 10)
+    const isPM = hour >= 12
+    const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour
+    return `${displayHour}:${minutes} ${isPM ? 'PM' : 'AM'}`
+  }
+
+  const selectedVenueImage = venueImages[selectedVenue.id] || heroImage
 
   return (
     <div className="bg-[#f8fafc]">
@@ -188,7 +162,7 @@ function LandingPage() {
             <div
               className="h-[360px] rounded-[2.5rem] bg-cover bg-center"
               style={{
-                backgroundImage: `linear-gradient(180deg, rgba(20, 72, 158, 0.5), rgba(59, 130, 246, 0.85)), url('${heroImage}')`,
+                backgroundImage: `linear-gradient(180deg, rgba(20, 72, 158, 0.5), rgba(59, 130, 246, 0.85)), url('${selectedVenueImage}')`,
               }}
             />
             <div className="absolute inset-0 flex flex-col items-start justify-end gap-6 rounded-[2.5rem] px-6 pb-10 text-left text-white">
@@ -251,7 +225,7 @@ function LandingPage() {
             <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6">
               <div className="overflow-hidden rounded-2xl">
                 <img
-                  src={selectedVenue.image}
+                  src={venueImages[selectedVenue.id] || selectedVenueImage}
                   alt={selectedVenue.name}
                   className="h-64 w-full object-cover"
                   loading="lazy"
@@ -266,18 +240,14 @@ function LandingPage() {
                     {selectedVenue.name}
                   </h3>
                   <p className="text-sm text-slate-600">
-                    {selectedVenue.description}
+                    {selectedVenue.description || 'Premium sports venue with modern facilities.'}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  {selectedVenue.availableSports.map((sport) => (
-                    <span
-                      key={sport}
-                      className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-slate-500"
-                    >
-                      {sport}
-                    </span>
-                  ))}
+                  {/* Placeholder for sports types */}
+                  <span className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">
+                    Sports Venue
+                  </span>
                 </div>
                 <div className="grid gap-4 text-sm text-slate-600 md:grid-cols-2">
                   <div>
@@ -285,7 +255,7 @@ function LandingPage() {
                       Location
                     </p>
                     <p className="font-semibold text-slate-900">
-                      {selectedVenue.location}
+                      {selectedVenue.address}
                     </p>
                   </div>
                   <div>
@@ -293,13 +263,13 @@ function LandingPage() {
                       Hours
                     </p>
                     <p className="font-semibold text-slate-900">
-                      {selectedVenue.hours}
+                      {formatTimeString(selectedVenue.defaultOperatingHoursStart)} — {formatTimeString(selectedVenue.defaultOperatingHoursEnd)}
                     </p>
                   </div>
                 </div>
                 <div className="grid gap-2 text-sm text-slate-500">
                   <p className="font-semibold text-slate-900">
-                    {selectedVenue.pricing}
+                    Rp {parseInt(selectedVenue.defaultHourlyRate).toLocaleString('id-ID')} / hour
                   </p>
                   <p>Private concierge & group pricing available.</p>
                 </div>
@@ -318,24 +288,24 @@ function LandingPage() {
               </p>
               <div className="rounded-2xl border border-dashed border-slate-200 p-4 text-sm text-slate-600">
                 <p className="font-semibold text-slate-900">
-                  All courts sanitized every 30 minutes.
+                  Premium sports facility.
                 </p>
                 <p>
-                  Private lockers · Digital keycards · Live chat with venue staff.
+                  Professional courts · Modern amenities · Full service booking.
                 </p>
               </div>
               <div className="grid gap-3 text-sm text-slate-600">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <p>Available Courts</p>
-                  <p className="font-semibold text-slate-900">24</p>
+                  <p className="font-semibold text-slate-900">{courts.filter((c) => c.venueId === selectedVenue.id).length}</p>
                 </div>
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <p>Coaching Staff</p>
-                  <p className="font-semibold text-slate-900">12</p>
+                  <p>Venue Status</p>
+                  <p className="font-semibold text-slate-900">{selectedVenue.isActive ? 'Active' : 'Inactive'}</p>
                 </div>
                 <div className="flex items-center justify-between">
-                  <p>Avg. Booking Time</p>
-                  <p className="font-semibold text-slate-900">45 min</p>
+                  <p>Contact Phone</p>
+                  <p className="font-semibold text-slate-900">{selectedVenue.contactPhone || 'N/A'}</p>
                 </div>
               </div>
             </div>
@@ -359,12 +329,12 @@ function LandingPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              {courts.map((court) => (
+              {courts.filter((c) => c.venueId === selectedVenue.id).map((court) => (
                 <button
-                  key={court.name}
+                  key={court.id}
                   onClick={() => setSelectedCourt(court)}
                   className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                    court.name === selectedCourt.name
+                    court.id === selectedCourt.id
                       ? 'border-[#137fec] bg-[#137fec]/10 text-[#137fec]'
                       : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400'
                   }`}
@@ -435,25 +405,20 @@ function LandingPage() {
                   {selectedCourt.name}
                 </p>
                 <p className="text-sm text-slate-600">
-                  {selectedCourt.type}
+                  Court
                 </p>
               </div>
               <p className="text-sm text-slate-700">
-                {selectedCourt.description}
+                {selectedCourt.description || 'Professional sports court with modern amenities.'}
               </p>
               <div className="space-y-2 pt-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.4em] text-slate-500">
                   Features
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {selectedCourt.features?.map((feature) => (
-                    <span
-                      key={feature}
-                      className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600"
-                    >
-                      {feature}
-                    </span>
-                  ))}
+                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600">
+                    Professional Court
+                  </span>
                 </div>
               </div>
             </div>
@@ -466,7 +431,7 @@ function LandingPage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-slate-900">
-                  {selectedCourt.name} · {selectedCourt.type}
+                  {selectedCourt.name}
                 </p>
                 <p className="text-sm text-slate-500">
                   {weekday}, {selectedDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
@@ -539,7 +504,7 @@ function LandingPage() {
               Ready to Book?
             </p>
             <h2 className="text-3xl font-bold text-[#0d141b]">
-              Contact the City Sports Complex
+              Contact {selectedVenue.name}
             </h2>
             <p className="text-sm text-slate-600">
               Booking is done in person or over the phone. Please call to secure
@@ -553,7 +518,7 @@ function LandingPage() {
                     Call
                   </p>
                   <p className="font-semibold text-slate-900">
-                    {contactInfo.phone}
+                    {selectedVenue.contactPhone || '+62 (pending)'}
                   </p>
                 </div>
               </div>
@@ -564,7 +529,7 @@ function LandingPage() {
                     Address
                   </p>
                   <p className="font-semibold text-slate-900">
-                    {contactInfo.location}
+                    {selectedVenue.address}
                   </p>
                 </div>
               </div>
@@ -575,7 +540,7 @@ function LandingPage() {
                     Hours
                   </p>
                   <p className="font-semibold text-slate-900">
-                    {contactInfo.hours}
+                    {formatTimeString(selectedVenue.defaultOperatingHoursStart)} — {formatTimeString(selectedVenue.defaultOperatingHoursEnd)}
                   </p>
                 </div>
               </div>
@@ -586,10 +551,10 @@ function LandingPage() {
                     Email
                   </p>
                   <a
-                    href={`mailto:${contactInfo.email}`}
+                    href={`mailto:${selectedVenue.contactEmail || 'info@sportvenues.com'}`}
                     className="font-semibold text-slate-900 underline-offset-2 hover:underline"
                   >
-                    {contactInfo.email}
+                    {selectedVenue.contactEmail || 'info@sportvenues.com'}
                   </a>
                 </div>
               </div>
@@ -597,8 +562,8 @@ function LandingPage() {
           </div>
           <div className="overflow-hidden rounded-[1.5rem] border border-slate-200">
             <img
-              src={contactInfo.map}
-              alt="Map preview of City Sports Complex"
+              src={selectedVenueImage}
+              alt="Map preview of venue"
               className="h-full w-full object-cover"
             />
           </div>
