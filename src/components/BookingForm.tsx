@@ -137,7 +137,7 @@ export const BookingForm: React.FC = () => {
   // Handle booking submission
   const handleBooking = async () => {
     if (!selectedSlot || !selectedCourt || !bookingDate) {
-      setError('Please complete all required fields')
+      setError('Harap lengkapi semua bidang yang diperlukan')
       return
     }
 
@@ -154,7 +154,7 @@ export const BookingForm: React.FC = () => {
       const userId = user?.id
 
       if (!userId) {
-        setError('User not authenticated')
+        setError('Pengguna tidak terautentikasi')
         return
       }
 
@@ -171,7 +171,7 @@ export const BookingForm: React.FC = () => {
         },
       })
 
-      setSuccess(`Booking created successfully! Booking ID: ${result.id}`)
+      setSuccess(`Pemesanan berhasil dibuat! ID Pemesanan: ${result.id}`)
 
       // Reset form
       setTimeout(() => {
@@ -204,9 +204,9 @@ export const BookingForm: React.FC = () => {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
           <Calendar className="w-8 h-8 text-blue-600" />
-          Book a Court
+          Pesan Lapangan
         </h1>
-        <p className="text-gray-600 mt-2">Reserve your preferred sports court in just a few steps</p>
+        <p className="text-gray-600 mt-2">Pesan lapangan olahraga pilihan Anda dalam beberapa langkah mudah</p>
       </div>
 
       {/* Error Alert */}
@@ -250,16 +250,16 @@ export const BookingForm: React.FC = () => {
       {/* Step Labels */}
       <div className="mb-8 grid grid-cols-4 gap-2 text-xs text-center text-gray-600">
         <span className={step === 1 ? 'font-semibold text-blue-600' : ''}>Venue & Court</span>
-        <span className={step === 2 ? 'font-semibold text-blue-600' : ''}>Date</span>
-        <span className={step === 3 ? 'font-semibold text-blue-600' : ''}>Time</span>
-        <span className={step === 4 ? 'font-semibold text-blue-600' : ''}>Confirm</span>
+        <span className={step === 2 ? 'font-semibold text-blue-600' : ''}>Tanggal</span>
+        <span className={step === 3 ? 'font-semibold text-blue-600' : ''}>Waktu</span>
+        <span className={step === 4 ? 'font-semibold text-blue-600' : ''}>Konfirmasi</span>
       </div>
 
       {/* Step 1: Venue & Court Selection */}
       {step === 1 && (
         <div className="space-y-6 bg-white rounded-lg shadow-md p-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">Select Venue</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-3">Pilih Venue</label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {venues.map((v) => (
                 <button
@@ -275,7 +275,7 @@ export const BookingForm: React.FC = () => {
                   }`}
                 >
                   <p className="font-semibold text-gray-900">{v.name}</p>
-                  <p className="text-sm text-gray-600">{v.courts.length} courts available</p>
+                  <p className="text-sm text-gray-600">{v.courts.length} courts tersedia</p>
                 </button>
               ))}
             </div>
@@ -283,7 +283,7 @@ export const BookingForm: React.FC = () => {
 
           {venue && (
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-3">Select Court</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-3">Pilih Court</label>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {venue.courts.map((c) => (
                   <button
@@ -315,7 +315,7 @@ export const BookingForm: React.FC = () => {
             disabled={!selectedCourt}
             className="w-full mt-6 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 transition font-semibold"
           >
-            Next: Select Date
+            Berikutnya: Pilih Tanggal
           </button>
         </div>
       )}
@@ -324,7 +324,7 @@ export const BookingForm: React.FC = () => {
       {step === 2 && (
         <div className="space-y-6 bg-white rounded-lg shadow-md p-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">Select Date</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-3">Pilih Tanggal</label>
             <input
               type="date"
               value={bookingDate}
@@ -336,7 +336,7 @@ export const BookingForm: React.FC = () => {
               min={getMinDate()}
               className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:outline-none"
             />
-            <p className="text-sm text-gray-600 mt-2">Select at least 1 day in advance</p>
+            <p className="text-sm text-gray-600 mt-2">Pilih minimal 1 hari sebelumnya</p>
           </div>
 
           <div className="flex gap-3">
@@ -344,14 +344,14 @@ export const BookingForm: React.FC = () => {
               onClick={() => setStep(1)}
               className="flex-1 px-6 py-3 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition font-semibold"
             >
-              Back
+              Kembali
             </button>
             <button
               onClick={() => setStep(3)}
               disabled={!bookingDate}
               className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 transition font-semibold"
             >
-              Next: Select Time
+              Berikutnya: Pilih Waktu
             </button>
           </div>
         </div>
@@ -361,7 +361,7 @@ export const BookingForm: React.FC = () => {
       {step === 3 && (
         <div className="space-y-6 bg-white rounded-lg shadow-md p-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">Duration (hours)</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-3">Durasi (jam)</label>
             <div className="flex gap-2">
               {[1, 2, 3, 4].map((d) => (
                 <button
@@ -380,14 +380,14 @@ export const BookingForm: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">Available Time Slots</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-3">Slot Waktu Tersedia</label>
             {loading ? (
               <div className="text-center py-8">
                 <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                <p className="text-gray-600 mt-2">Loading available slots...</p>
+                <p className="text-gray-600 mt-2">Memuat slot tersedia...</p>
               </div>
             ) : availableSlots.length === 0 ? (
-              <p className="text-center py-8 text-gray-500">No available slots for this date</p>
+              <p className="text-center py-8 text-gray-500">Tidak ada slot tersedia untuk tanggal ini</p>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto">
                 {availableSlots.map((slot, idx) => (

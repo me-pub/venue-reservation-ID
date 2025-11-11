@@ -97,14 +97,14 @@ export function OverviewDashboard() {
           trend="+5.2%"
         />
         <KpiCard
-          title="Total Customers"
+          title="Total Pelanggan"
           value={stats?.totalCustomers || 0}
           icon={Users}
           color="purple"
           trend="+12.1%"
         />
         <KpiCard
-          title="Total Revenue"
+          title="Total Pendapatan"
           value={`Rp ${(stats?.totalRevenue || 0).toLocaleString('id-ID')}`}
           icon={DollarSign}
           color="yellow"
@@ -116,7 +116,7 @@ export function OverviewDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Bookings Trend */}
         <div className="lg:col-span-2 bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Bookings Trend (Last 30 Days)</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Tren Pemesanan (30 Hari Terakhir)</h3>
           <ResponsiveContainer width="100%" height={300}>
             <AreaChart data={bookingTrend}>
               <defs>
@@ -144,7 +144,7 @@ export function OverviewDashboard() {
 
         {/* Booking Status Breakdown */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Booking Status</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Pemesanan</h3>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
@@ -171,7 +171,7 @@ export function OverviewDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Revenue Trend */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Revenue Trend (Last 30 Days)</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Tren Pendapatan (30 Hari Terakhir)</h3>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={revenueTrend}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -195,7 +195,7 @@ export function OverviewDashboard() {
 
         {/* Payment Methods */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment Methods</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Metode Pembayaran</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={paymentMethods}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -216,7 +216,7 @@ export function OverviewDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top Courts */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Courts by Bookings</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Courts Teratas Berdasarkan Pemesanan</h3>
           <div className="space-y-3">
             {topCourts.length > 0 ? (
               topCourts.map((court, index) => (
@@ -234,14 +234,14 @@ export function OverviewDashboard() {
                 </div>
               ))
             ) : (
-              <p className="text-gray-500">No booking data available</p>
+              <p className="text-gray-500">Data pemesanan tidak tersedia</p>
             )}
           </div>
         </div>
 
         {/* Top Venues */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Venues by Bookings</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Venues Teratas Berdasarkan Pemesanan</h3>
           <div className="space-y-3">
             {topVenues.length > 0 ? (
               topVenues.map((venue, index) => (
@@ -256,7 +256,7 @@ export function OverviewDashboard() {
                 </div>
               ))
             ) : (
-              <p className="text-gray-500">No venue data available</p>
+              <p className="text-gray-500">Data venue tidak tersedia</p>
             )}
           </div>
         </div>
@@ -265,23 +265,23 @@ export function OverviewDashboard() {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <SummaryCard
-          title="Today's Bookings"
+          title="Pemesanan Hari Ini"
           value={stats?.todayBookings || 0}
-          description="Confirmed bookings for today"
+          description="Pemesanan yang dikonfirmasi untuk hari ini"
           icon={Calendar}
           color="blue"
         />
         <SummaryCard
-          title="Pending Payments"
+          title="Pembayaran Tertunda"
           value={stats?.pendingPayments || 0}
-          description="Payments awaiting completion"
+          description="Pembayaran menunggu penyelesaian"
           icon={AlertCircle}
           color="yellow"
         />
         <SummaryCard
-          title="Confirmed Bookings"
+          title="Pemesanan Dikonfirmasi"
           value={stats?.confirmedBookings || 0}
-          description="Total active bookings"
+          description="Total pemesanan aktif"
           icon={TrendingUp}
           color="green"
         />
@@ -312,7 +312,7 @@ function KpiCard({ title, value, icon: Icon, color, trend }: KpiCardProps) {
         <div>
           <p className="text-sm text-gray-600 mb-1">{title}</p>
           <p className="text-3xl font-bold text-gray-900">{value}</p>
-          <p className="text-sm text-green-600 mt-2">{trend} from last month</p>
+          <p className="text-sm text-green-600 mt-2">{trend} dari bulan lalu</p>
         </div>
         <div className={`${colorClasses[color as keyof typeof colorClasses]} p-3 rounded-lg`}>
           <Icon className="w-6 h-6" />

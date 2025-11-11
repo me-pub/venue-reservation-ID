@@ -39,45 +39,45 @@ export function AdminDashboard({
   const navItems = [
     {
       id: 'dashboard' as const,
-      label: 'Dashboard',
+      label: 'Dasbor',
       icon: LayoutDashboard,
-      description: 'Overview and statistics',
+      description: 'Ringkasan dan statistik',
     },
     {
       id: 'venues' as const,
       label: 'Venues',
       icon: MapPin,
-      description: 'Manage venues',
+      description: 'Kelola venues',
     },
     {
       id: 'courts' as const,
       label: 'Courts',
       icon: Grid3x3,
-      description: 'Manage courts',
+      description: 'Kelola courts',
     },
     {
       id: 'facilities' as const,
-      label: 'Facilities',
+      label: 'Fasilitas',
       icon: Zap,
-      description: 'Link facilities to venues',
+      description: 'Hubungkan fasilitas ke venues',
     },
     {
       id: 'bookings' as const,
-      label: 'Bookings',
+      label: 'Pemesanan',
       icon: Calendar,
-      description: 'View and manage bookings',
+      description: 'Lihat dan kelola pemesanan',
     },
     {
       id: 'payments' as const,
-      label: 'Payments',
+      label: 'Pembayaran',
       icon: CreditCard,
-      description: 'Manage payments',
+      description: 'Kelola pembayaran',
     },
     {
       id: 'users' as const,
-      label: 'Users',
+      label: 'Pengguna',
       icon: Users,
-      description: 'Manage users',
+      description: 'Kelola pengguna',
     },
   ]
 
@@ -143,10 +143,10 @@ export function AdminDashboard({
           <button
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition"
-            title="Logout"
+            title="Keluar"
           >
             <LogOut size={20} />
-            {sidebarOpen && <span className="text-sm">Logout</span>}
+            {sidebarOpen && <span className="text-sm">Keluar</span>}
           </button>
         </div>
       </aside>

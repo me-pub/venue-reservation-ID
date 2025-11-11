@@ -34,7 +34,7 @@ export function ProtectedRoute({ children, requiredRole = 'user' }: ProtectedRou
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-gray-500">Loading...</div>
+        <div className="text-gray-500">Memuat...</div>
       </div>
     )
   }
@@ -47,7 +47,7 @@ export function ProtectedRoute({ children, requiredRole = 'user' }: ProtectedRou
   if (requiredRole === 'admin' && user.role !== 'admin') {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-red-600">Access Denied: Admin role required</div>
+        <div className="text-red-600">Akses Ditolak: Peran admin diperlukan</div>
       </div>
     )
   }
@@ -55,7 +55,7 @@ export function ProtectedRoute({ children, requiredRole = 'user' }: ProtectedRou
   if (requiredRole === 'staff' && user.role !== 'staff' && user.role !== 'admin') {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-red-600">Access Denied: Staff role required</div>
+        <div className="text-red-600">Akses Ditolak: Peran staff diperlukan</div>
       </div>
     )
   }

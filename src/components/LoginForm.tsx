@@ -29,14 +29,14 @@ export function LoginForm() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 px-4">
       <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-2xl">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Portal</h1>
-        <p className="text-gray-600 mb-8">Sign in to manage venues and bookings</p>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Portal Admin</h1>
+        <p className="text-gray-600 mb-8">Masuk untuk mengelola venues dan pemesanan</p>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Email Input */}
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-              Email Address
+              Alamat Email
             </label>
             <input
               id="email"
@@ -53,7 +53,7 @@ export function LoginForm() {
           {/* Password Input */}
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-              Password
+              Kata Sandi
             </label>
             <input
               id="password"
@@ -80,15 +80,15 @@ export function LoginForm() {
             disabled={isSubmitting || !email || !password}
             className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isSubmitting ? 'Signing in...' : 'Sign In'}
+            {isSubmitting ? 'Sedang masuk...' : 'Masuk'}
           </button>
         </form>
 
         {/* Demo Credentials */}
         <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <p className="text-xs font-semibold text-blue-900 mb-2">Demo Credentials</p>
+          <p className="text-xs font-semibold text-blue-900 mb-2">Kredensial Demo</p>
           <p className="text-xs text-blue-800">Email: admin@demo.com</p>
-          <p className="text-xs text-blue-800">Password: (any value for demo)</p>
+          <p className="text-xs text-blue-800">Kata Sandi: (nilai apa pun untuk demo)</p>
         </div>
       </div>
     </div>

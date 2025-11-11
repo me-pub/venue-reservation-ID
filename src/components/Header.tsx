@@ -6,8 +6,8 @@ import { useAuth } from '../contexts/AuthContext'
 
 const navLinks = [
   { label: 'Venues', href: '#venues' },
-  { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Cara Kerja', href: '#how-it-works' },
+  { label: 'Kontak', href: '#contact' },
 ]
 
 export default function Header() {
@@ -46,7 +46,7 @@ export default function Header() {
               href="#availability"
               className="hidden rounded-lg bg-[#137fec] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#137fec]/90 md:inline-flex"
             >
-              Check Availability
+              Periksa Ketersediaan
             </a>
 
             <button
@@ -75,7 +75,7 @@ export default function Header() {
               href="#availability"
               className="rounded-lg bg-[#137fec] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#137fec]/90"
             >
-              Check Availability
+              Periksa Ketersediaan
             </a>
           </div>
         </div>

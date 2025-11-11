@@ -20,21 +20,21 @@ const steps: {
   icon: LucideIcon
 }[] = [
   {
-    title: 'Check Availability',
+    title: 'Periksa Ketersediaan',
     description:
-      'Scroll through the live calendar and pick a court that fits your squad.',
+      'Gulir melalui kalender langsung dan pilih lapangan yang sesuai dengan kebutuhan Anda.',
     icon: ShieldCheck,
   },
   {
-    title: 'Contact Us to Book',
+    title: 'Hubungi Kami untuk Memesan',
     description:
-      'Tap the contact card to reach the front desk for groups or tournaments.',
+      'Ketuk kartu kontak untuk menghubungi meja layanan untuk grup atau turnamen.',
     icon: MessageCircle,
   },
   {
-    title: 'Pay In-Person & Play',
+    title: 'Bayar Di Tempat & Bermain',
     description:
-      'Arrive 10 minutes before your slot, pay the in-person fee, and warm up.',
+      'Tiba 10 menit sebelum waktu Anda, bayar tarif di tempat, dan mulai bermain.',
     icon: CreditCard,
   },
 ]
@@ -174,8 +174,8 @@ function LandingPage() {
 
   if (isLoading || !selectedVenue || !selectedCourt || !selectedDate) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p className="text-lg text-gray-600">Loading venues and courts...</p>
+      <div className="flex items-center justify-center h-96">
+        <p className="text-lg text-gray-600">Memuat venues dan courts...</p>
       </div>
     )
   }
@@ -214,21 +214,22 @@ function LandingPage() {
                 Sport Venues
               </p>
               <h1 className="text-4xl font-black leading-tight tracking-[-0.03em] sm:text-5xl">
-                Your Court Awaits.
+                Lapangan Anda Menunggu.
               </h1>
               <p className="max-w-2xl text-base font-light text-white/80 sm:text-lg">
-                Easily check live availability, book with your team, and reserve
-                every hour with our dedicated concierge.
+                Periksa ketersediaan langsung, pesan dengan tim Anda, dan pesan setiap jam dengan konser
+
+je khusus kami.
               </p>
               <div className="flex flex-wrap gap-4">
                 <a
                   href="#availability"
                   className="rounded-full bg-[#137fec] px-6 py-3 text-sm font-semibold tracking-wide text-white transition hover:bg-[#137fec]/90"
                 >
-                  View Schedule
+                  Lihat Jadwal
                 </a>
                 <button className="rounded-full border border-white/40 px-6 py-3 text-sm font-semibold tracking-wide text-white transition hover:border-white">
-                  Save to Calendar
+                  Simpan ke Kalender
                 </button>
               </div>
             </div>
@@ -242,10 +243,10 @@ function LandingPage() {
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs uppercase tracking-[0.4em] text-slate-500">
-                Our Venues
+                Venues Kami
               </p>
               <h2 className="text-3xl font-bold text-[#0d141b]">
-                Handpicked courts, curated for your squad.
+                Lapangan pilihan, dikurasi untuk tim Anda.
               </h2>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -516,7 +517,7 @@ function LandingPage() {
                 </p>
               </div>
               {slotsLoading ? (
-                <div className="text-center py-8 text-gray-500">Loading available slots...</div>
+                <div className="text-center py-8 text-gray-500">Memuat slot tersedia...</div>
               ) : timeSlots.length === 0 ? (
                 <div className="text-center py-8 text-gray-500">No available slots for this date</div>
               ) : (
