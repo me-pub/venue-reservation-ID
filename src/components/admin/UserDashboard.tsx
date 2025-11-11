@@ -1,7 +1,12 @@
 import { useState, useEffect } from 'react'
 import { Users, Plus, Trash2, Edit2, Search, X } from 'lucide-react'
 import { useServerFn } from '@tanstack/react-start'
-import { getUsers, createUserFn, updateUserFn, deleteUserFn } from '../../server/admin.server'
+import {
+  getUsers as getUsersServerFn,
+  createUserFn as createUserServerFn,
+  updateUserFn as updateUserServerFn,
+  deleteUserFn as deleteUserServerFn,
+} from '../../server/admin.server'
 
 interface UserData {
   id: string
@@ -9,8 +14,8 @@ interface UserData {
   email: string
   phone: string
   role: 'customer' | 'staff' | 'admin'
-  createdAt: Date
-  updatedAt: Date
+  createdAt: string
+  updatedAt: string
 }
 
 interface FormData {
@@ -37,6 +42,11 @@ export function UserDashboard() {
     password: '',
   })
 
+  const fetchUsers = useServerFn(getUsersServerFn)
+  const createUser = useServerFn(createUserServerFn)
+  const updateUser = useServerFn(updateUserServerFn)
+  const deleteUser = useServerFn(deleteUserServerFn)
+
   // Fetch users
   useEffect(() => {
     loadUsers()
@@ -46,8 +56,8 @@ export function UserDashboard() {
     try {
       setLoading(true)
       setError(null)
-      const allUsers = await getUsers()
-      setUserList(allUsers as UserData[])
+      const allUsers = (await fetchUsers()) as UserData[]
+      setUserList(allUsers)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load users')
     } finally {
@@ -74,7 +84,7 @@ export function UserDashboard() {
 
       if (editingId) {
         // Update user
-        await updateUserFn({
+        await updateUser({
           data: {
             id: editingId,
             name: formData.name,
@@ -85,7 +95,7 @@ export function UserDashboard() {
         })
       } else {
         // Create new user
-        await createUserFn({
+        await createUser({
           data: {
             name: formData.name,
             email: formData.email,
@@ -119,7 +129,7 @@ export function UserDashboard() {
   const handleDelete = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this user?')) {
       try {
-        await deleteUserFn({ data: { id } })
+        await deleteUser({ data: { id } })
         await loadUsers()
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to delete user')
