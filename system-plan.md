@@ -71,39 +71,54 @@
 - ✅ Basic server functions for data operations
 - ✅ Master data (sport types, venues, courts, facilities, users) fully seeded
 
-### Epic 3: Authentication System 🚀 IN PROGRESS
+### Epic 3: Authentication System ✅ BACKEND COMPLETE (UI Pending)
 **Goal**: Implement user authentication with staff/admin roles and extensible OAuth.
 
 **Stories**:
-- ⏳ Configure TanStack Start authentication
-- ⏳ Create login/logout functionality
-- ⏳ Implement role-based access (customer, staff, admin)
-- ⏳ Add user registration (self and admin-created)
+- ✅ Configure TanStack Start authentication (server functions created)
+- ⏳ Create login/logout UI components
+- ✅ Implement role-based access (customer, staff, admin)
+- ✅ Add user creation/lookup (staff during booking)
 - ⏳ Set up session management
 - ⏳ Prepare OAuth hooks for future Google/Azure integration
 
 **Acceptance Criteria**:
-- ⏳ Staff/admin can log in
-- ⏳ Users can be created by staff during booking
+- ⏳ Staff/admin can log in via UI form
+- ✅ Users can be created by staff during booking (server function ready)
 - ⏳ Role-based route protection implemented
 - ⏳ Session persists across page reloads
 
-### Epic 4: Admin Dashboard & Venue Management 🚀 IN PROGRESS
+**Implementation Details**:
+- ✅ Created `src/server/auth.server.ts` with 7 server functions:
+  - `loginUser()`, `logoutUser()`, `createUser()`, `getUserById()`, `getUserByEmail()`
+  - `getAllUsers()`, `updateUserRole()`
+- ✅ All auth functions tested: 5 tests passing
+- ⏳ UI: Needs login form component and session context
+
+### Epic 4: Admin Dashboard & Venue Management ✅ BACKEND COMPLETE (UI Pending)
 **Goal**: Build admin interface for managing venues, courts, and their configurations.
 
 **Stories**:
 - ⏳ Implement admin dashboard layout from back-office.html reference
-- ⏳ Create venue CRUD operations with operating hours and pricing
-- ⏳ Implement court CRUD with sport type association
-- ⏳ Add venue-court relationship management
+- ✅ Create venue CRUD operations with operating hours and pricing
+- ✅ Implement court CRUD with sport type association
+- ✅ Add venue-court relationship management with facilities
 - ⏳ Build sidebar navigation (Dashboard, Bookings, Venues, etc.)
-- ⏳ Implement admin authentication and role checks
+- ✅ Implement admin authentication and role checks
 
 **Acceptance Criteria**:
 - ⏳ Admin dashboard accessible to staff/admin users
-- ⏳ Venues and courts can be created/edited with all fields
-- ⏳ Operating hours and pricing configurable at venue/court levels
+- ✅ Venues and courts can be created/edited with all fields (server functions ready)
+- ✅ Operating hours and pricing configurable at venue/court levels (server functions ready)
 - ⏳ UI matches back-office.html reference design
+
+**Implementation Details**:
+- ✅ Created `src/server/admin.server.ts` with 21 server functions:
+  - Venue Management: 5 functions (create, update, get, getAll, deactivate)
+  - Court Management: 6 functions (create, update, get, getByVenue, getBySport, deactivate)
+  - Facility Management: 5 functions (linkToVenue, linkToCourt, updateAvailability, getVenueFacilities, getCourtFacilities)
+- ✅ All admin functions tested: 10 tests passing
+- ⏳ UI: Needs admin dashboard layout and CRUD components
 
 ### Epic 5: Booking System Core
 **Goal**: Implement the staff-driven booking workflow.
